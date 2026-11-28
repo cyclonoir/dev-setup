@@ -34,6 +34,7 @@ done
 check fail "monospace resolves to JetBrainsMono Nerd Font" bash -c 'fc-match monospace | grep -qF "JetBrainsMono Nerd Font"'
 
 section "Hyprland + Noctalia"
+check warn "hyprland-guiutils installed (Hyprland's dialogs; it warns at startup without it)" pkg_installed "$GUIUTILS_PKG"
 check fail "managed config exists: $HYPR_MANAGED_CONF" test -f "$HYPR_MANAGED_CONF"
 check fail "hyprland.conf sources the managed config" grep -qxF "source = $HYPR_MANAGED_CONF" "$HYPR_DIR/hyprland.conf"
 check fail "noctalia command available" have noctalia
@@ -52,6 +53,7 @@ done
 # Written by Noctalia when it applies the templates (at its first start), not by install.sh.
 later="(Noctalia writes this when it runs)"
 check warn "foot.ini includes the theme $later" grep -q 'include.*noctalia' "$FOOT_CONF"
+check fail "foot accepts its config, theme included" foot --check-config
 check warn "hyprland.conf sources the border colors $later" grep -qE 'source[[:space:]]*=.*noctalia\.conf' "$HYPR_DIR/hyprland.conf"
 check warn "GTK 4 apps import the colors $later" grep -qF noctalia.css "$HOME/.config/gtk-4.0/gtk.css"
 check warn "btop theme rendered $later" test -f "$HOME/.config/btop/themes/noctalia.theme"
