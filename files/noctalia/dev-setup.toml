@@ -16,6 +16,15 @@ enable_community_templates = true
 community_ids = [@COMMUNITY_IDS@]
 @USER_TEMPLATES@
 
+# Wallpapers: a random one from this folder every so often (downloaded by the theme step).
+[wallpaper]
+directory = "@WALLPAPER_DIR@"
+
+[wallpaper.automation]
+enabled = true
+interval_seconds = @WALLPAPER_INTERVAL@
+order = "random"
+
 # Records the palette and mode for Neovim, which switches to the matching colorscheme
 # (~/.config/nvim/lua/plugins/noctalia-theme.lua). A hook with the same name in config.toml
 # replaces these, so add this command there too.

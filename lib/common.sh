@@ -24,6 +24,13 @@ MISE_TOOLS=(neovim@latest node@lts go@latest dotnet@10 gh@latest claude@latest c
 NOCTALIA_PALETTE="Everforest"
 NOCTALIA_BUILTIN_TEMPLATES=(foot hyprland gtk3 gtk4 btop)
 NOCTALIA_COMMUNITY_TEMPLATES=(tmux claude-code)
+# Wallpapers Noctalia rotates through: Apeiros-46B/everforest-walls (archived, so pinned to its last
+# commit), flattened into one folder, without the subfolders named in WALLPAPER_SKIP. Downloaded only
+# while the folder has no images; after that it's yours to curate.
+WALLPAPER_DIR="$HOME/Pictures/wallpapers/everforest"
+WALLPAPER_ARCHIVE_URL="https://codeload.github.com/Apeiros-46B/everforest-walls/tar.gz/8f538b4e34a880748a471dc4c7aade6e29982417"
+WALLPAPER_SKIP=(awesomewm)
+WALLPAPER_INTERVAL_SECONDS=1800   # a random one from the folder every 30 minutes
 
 # git-delta is the pager your gitconfig names (delta); git-lfs and lazygit are used by git and Neovim.
 # libicu78 is the ICU library mise's .NET needs (dotnet aborts without it; minimal installs lack it).
