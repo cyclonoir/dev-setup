@@ -72,12 +72,43 @@ output_path = \"\$XDG_CONFIG_HOME/foot/themes/noctalia\"
 post_hook = \"bash '$NOCTALIA_FOOT_TEMPLATE_DIR/apply.sh'\""
 fi
 
+# True if DIR holds at least one image directly.
+has_images() { [[ -n "$(find "$1" -maxdepth 1 -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print -quit 2>/dev/null)" ]]; }
+
+# Wallpapers: unpacked and flattened aside, then moved into place, so an interrupted download never
+# leaves a half-filled folder that later runs would take as done.
+wallpapers_added=0
+if has_images "$WALLPAPER_DIR"; then
+  ok "wallpapers present: $WALLPAPER_DIR"
+elif is_dry_run; then
+  info "would download wallpapers from $WALLPAPER_ARCHIVE_URL into $WALLPAPER_DIR"
+  CHANGED=$((CHANGED + 1))
+else
+  info "Downloading wallpapers into $WALLPAPER_DIR"
+  run curl -fsSL -o "$TMP_DIR/walls.tar.gz" "$WALLPAPER_ARCHIVE_URL"
+  mkdir -p "$TMP_DIR/walls" "$TMP_DIR/walls-flat"
+  tar -xzf "$TMP_DIR/walls.tar.gz" -C "$TMP_DIR/walls" --strip-components=1 \
+    || die "The downloaded wallpaper archive is damaged; re-run to retry."
+  skip=()
+  for s in "${WALLPAPER_SKIP[@]}"; do skip+=(-path "$TMP_DIR/walls/$s" -prune -o); done
+  # -n with a clash check: two subfolders holding the same file name would otherwise lose one.
+  while IFS= read -r -d '' f; do
+    [[ ! -e "$TMP_DIR/walls-flat/${f##*/}" ]] || die "Two wallpapers are named ${f##*/}; can't flatten them into one folder."
+    mv -n "$f" "$TMP_DIR/walls-flat/"
+  done < <(find "$TMP_DIR/walls" "${skip[@]}" -type f \( -iname '*.png' -o -iname '*.jpg' -o -iname '*.jpeg' \) -print0)
+  has_images "$TMP_DIR/walls-flat" || die "The wallpaper archive has no images; check WALLPAPER_ARCHIVE_URL in lib/common.sh."
+  run mkdir -p "$WALLPAPER_DIR"
+  run find "$TMP_DIR/walls-flat" -maxdepth 1 -type f -exec mv -n -t "$WALLPAPER_DIR" {} +
+  ok "wallpapers: $(find "$WALLPAPER_DIR" -maxdepth 1 -type f | wc -l) in $WALLPAPER_DIR"
+  wallpapers_added=1
+fi
+
 builtin_ids=$(toml_strings "${builtin[@]}")
 community_ids=$(toml_strings "${NOCTALIA_COMMUNITY_TEMPLATES[@]}")
 before=$CHANGED
 install_template "$FILES_DIR/noctalia/dev-setup.toml" "$NOCTALIA_MANAGED_CONF" 0644 "" \
   "PALETTE=$NOCTALIA_PALETTE" "BUILTIN_IDS=$builtin_ids" "COMMUNITY_IDS=$community_ids" "USER_TEMPLATES=$user_templates" \
-  "THEME_HELPER=$THEME_HELPER"
+  "THEME_HELPER=$THEME_HELPER" "WALLPAPER_DIR=$WALLPAPER_DIR" "WALLPAPER_INTERVAL=$WALLPAPER_INTERVAL_SECONDS"
 conf_changed=$((CHANGED > before))
 
 if have noctalia && ! is_dry_run; then
@@ -91,6 +122,10 @@ fi
 if ((CHANGED)) && pgrep -x noctalia >/dev/null 2>&1; then
   run sh -c 'noctalia msg templates-apply >/dev/null' || true
   run "$THEME_HELPER" || true
+fi
+# Rotation only moves on after its interval: show one of the new wallpapers right away.
+if ((wallpapers_added)) && pgrep -x noctalia >/dev/null 2>&1; then
+  run sh -c 'noctalia msg wallpaper-random >/dev/null' || true
 fi
 
 if ((conf_changed)); then

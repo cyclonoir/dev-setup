@@ -52,6 +52,7 @@ for f in "$FOOT_CONF" "$BTOP_CONF" "$(tmux_conf_file)"; do
 done
 # Written by Noctalia when it applies the templates (at its first start), not by install.sh.
 later="(Noctalia writes this when it runs)"
+check fail "wallpapers in $WALLPAPER_DIR" test -n "$(find "$WALLPAPER_DIR" -maxdepth 1 -type f -print -quit 2>/dev/null)"
 check warn "foot.ini includes the theme $later" grep -q 'include.*noctalia' "$FOOT_CONF"
 check fail "foot accepts its config, theme included" foot --check-config
 check warn "hyprland.conf sources the border colors $later" grep -qE 'source[[:space:]]*=.*noctalia\.conf' "$HYPR_DIR/hyprland.conf"
