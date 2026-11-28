@@ -80,6 +80,8 @@ section "Dotfiles"
 check fail "chezmoi source: $DOTFILES_SOURCE" test -d "$DOTFILES_SOURCE/.git"
 check fail "age key present (written by the first apply)" test -f "$AGE_KEY"
 check fail "dotfiles origin is $DOTFILES_REPO_SSH" test "$(git -C "$DOTFILES_SOURCE" remote get-url origin 2>/dev/null)" = "$DOTFILES_REPO_SSH"
+check fail "dev-setup origin is $DEV_SETUP_REPO_SSH" test "$(git -C "$DEV_SETUP_ROOT" remote get-url origin 2>/dev/null)" = "$DEV_SETUP_REPO_SSH"
+check fail "GitHub's host key is in $KNOWN_HOSTS" ssh-keygen -F github.com -f "$KNOWN_HOSTS"
 check fail "personal SSH key is private (600)" test "$(stat -c %a "$HOME/.ssh/id_github_personal" 2>/dev/null)" = 600
 check warn "no local changes chezmoi would overwrite (chezmoi status is empty)" \
   test -z "$("$MISE" exec -- chezmoi status 2>&1)"
