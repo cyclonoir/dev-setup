@@ -45,11 +45,38 @@ else
   notice "Neovim won't follow the palette yet: it needs a lazy.nvim config with a lua/plugins folder in ~/.config/nvim (LazyVim's starter has one). Set that up, then run: ./install.sh --only theme"
 fi
 
-builtin_ids=$(toml_strings "${NOCTALIA_BUILTIN_TEMPLATES[@]}")
+# True if the installed foot predates 1.26, which renamed [colors] to [colors-dark].
+foot_before_1_26() {
+  local v
+  v=$(foot --version 2>/dev/null | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n1)
+  [[ -n "$v" ]] && ! dpkg --compare-versions "$v" ge 1.26
+}
+
+builtin=("${NOCTALIA_BUILTIN_TEMPLATES[@]}")
+user_templates=""
+if have foot && foot_before_1_26 && [[ " ${builtin[*]} " == *" foot "* ]]; then
+  [[ -f "$NOCTALIA_FOOT_TEMPLATE_DIR/foot" ]] \
+    || die "Noctalia's foot template isn't at $NOCTALIA_FOOT_TEMPLATE_DIR/foot; check NOCTALIA_FOOT_TEMPLATE_DIR in lib/common.sh."
+  # Assigned first, not passed to install_content as $(...), so a failed sed stops the step.
+  foot_template=$(sed 's/^\[colors-dark\]$/[colors]/' "$NOCTALIA_FOOT_TEMPLATE_DIR/foot")
+  install_content "$foot_template" "$FOOT_LEGACY_TEMPLATE" 0644
+  kept=()
+  for id in "${builtin[@]}"; do [[ "$id" == foot ]] || kept+=("$id"); done
+  builtin=("${kept[@]}")
+  user_templates="
+# foot before 1.26 reads [colors], not the built-in template's [colors-dark], so this copy of it with
+# the section renamed stands in (same output file and include line).
+[theme.templates.user.foot]
+input_path = \"$FOOT_LEGACY_TEMPLATE\"
+output_path = \"\$XDG_CONFIG_HOME/foot/themes/noctalia\"
+post_hook = \"bash '$NOCTALIA_FOOT_TEMPLATE_DIR/apply.sh'\""
+fi
+
+builtin_ids=$(toml_strings "${builtin[@]}")
 community_ids=$(toml_strings "${NOCTALIA_COMMUNITY_TEMPLATES[@]}")
 before=$CHANGED
 install_template "$FILES_DIR/noctalia/dev-setup.toml" "$NOCTALIA_MANAGED_CONF" 0644 "" \
-  "PALETTE=$NOCTALIA_PALETTE" "BUILTIN_IDS=$builtin_ids" "COMMUNITY_IDS=$community_ids" \
+  "PALETTE=$NOCTALIA_PALETTE" "BUILTIN_IDS=$builtin_ids" "COMMUNITY_IDS=$community_ids" "USER_TEMPLATES=$user_templates" \
   "THEME_HELPER=$THEME_HELPER"
 conf_changed=$((CHANGED > before))
 

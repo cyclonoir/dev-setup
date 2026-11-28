@@ -34,7 +34,7 @@ Options: `--only a,b`, `--skip a,b`, `--with fingerprint,umbriel`, `--work`, `--
 | `preflight` | Ubuntu 26.04, installs curl; with `--work`, warns about missing IT baseline items (LUKS, AD join, Sophos, FortiClient, Intune, GNOME fallback), never changing them |
 | `base` | Build tools, git, git-lfs, delta (git's pager), lazygit, ripgrep, fd (`fd` link), tmux, btop; apt pin keeping Microsoft's .NET packages out |
 | `fonts` | JetBrainsMono Nerd Font + Symbols Nerd Font (nerd-fonts releases) in `~/.local/share/fonts`; fontconfig rule making it the default monospace (foot picks it up) |
-| `hyprland` | Hyprland 0.53, portal (screen sharing), polkit agent, wl-clipboard, brightnessctl, foot |
+| `hyprland` | Hyprland 0.53, portal (screen sharing), polkit agent, wl-clipboard, brightnessctl, foot; hyprland-guiutils (Hyprland's own dialogs), which Ubuntu only packages from 26.10, so on 26.04 it is rebuilt from the 26.10 source package (build dependencies are removed again) |
 | `browsers` | Vivaldi from its vendor's repo; on a work machine (`--work`) also Microsoft Edge, which Intune/Conditional Access need |
 | `noctalia` | Noctalia APT repo + `noctalia` |
 | `hypr-config` | `~/.config/hypr/dev-setup.conf`: the whole keymap (ported from Omarchy, shell actions via Noctalia; SUPER+K searches it), autostart, `DOTNET_ROOT`; helper scripts in `~/.local/bin`; `hyprland.conf` created without Hyprland's default binds, plus one `source =` line; power button opens Noctalia's session menu (logind drop-in, active after reboot) |

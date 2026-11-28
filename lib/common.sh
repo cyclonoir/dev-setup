@@ -33,6 +33,20 @@ PKGS_BASE=(build-essential git git-lfs git-delta lazygit libicu78 curl ca-certif
 PKGS_SHELL=(fish starship zoxide eza bat fzf 7zip)
 PKGS_SHELL_AD=(sssd-tools)   # sss_override, which sets an AD (SSSD) account's login shell
 PKGS_HYPRLAND=(hyprland xdg-desktop-portal-hyprland hyprpolkitagent wl-clipboard brightnessctl "$TERMINAL_PKG")
+# Hyprland 0.53 warns at every start without hyprland-guiutils (its own dialogs: "app not responding",
+# permission prompts), which Ubuntu only packages from 26.10 on. On 26.04 the hyprland step rebuilds
+# the 26.10 source package against 26.04's libraries. The ~devsetup suffix sorts below the archive's
+# own build, so a release upgrade replaces it. Checksums are of the files below in Ubuntu's archive.
+GUIUTILS_PKG="hyprland-guiutils"
+GUIUTILS_UPSTREAM="0.2.2"
+GUIUTILS_SRC_VERSION="0.2.2-1build1"
+GUIUTILS_LOCAL_VERSION="${GUIUTILS_SRC_VERSION}~devsetup1"
+GUIUTILS_POOL_URL="http://archive.ubuntu.com/ubuntu/pool/universe/h/hyprland-guiutils"
+declare -A GUIUTILS_SOURCES=(
+  [hyprland-guiutils_0.2.2-1build1.dsc]=c9ca5ab193e16d9c659fec6a2ebff6c8ec8ed8df43afaa9b55e6b98198bb322b
+  [hyprland-guiutils_0.2.2.orig.tar.gz]=1f2d7ea957061137bdb3c2831ff48fe4877a1ecadfc5e6c5647a20722034080d
+  [hyprland-guiutils_0.2.2-1build1.debian.tar.xz]=d26f5fb600947b88ac31bd91d20cab8958bda004b7dcfd85812ee465a25cc49d
+)
 PKGS_BROWSERS=(vivaldi-stable)
 PKGS_WORK_BROWSERS=(microsoft-edge-stable)   # only with --work (work laptop)
 PKGS_NOCTALIA=(noctalia)
@@ -85,6 +99,12 @@ HYPR_BIND_PATTERN='^[[:space:]]*bind[a-z]*[[:space:]]*='   # a keybinding line i
 # lets your own config.toml (or any other file there) override this one.
 NOCTALIA_MANAGED_CONF="$HOME/.config/noctalia/00-dev-setup.toml"
 FOOT_CONF="$HOME/.config/foot/foot.ini"
+# Noctalia's built-in foot template writes [colors-dark], a section foot only knows from 1.26 on
+# (1.25 calls it [colors] and rejects the file). On older foot, the theme step replaces it with a
+# user template: this copy of the shipped one, with the section renamed. Not a .toml file, since
+# Noctalia loads every *.toml in its config folder as config.
+NOCTALIA_FOOT_TEMPLATE_DIR="/usr/share/noctalia/assets/templates/foot"
+FOOT_LEGACY_TEMPLATE="$HOME/.config/noctalia/templates/foot-colors"
 BTOP_CONF="$HOME/.config/btop/btop.conf"
 # Run by Noctalia's hooks: records the palette for Neovim, whose theme spec lives in its plugins folder
 # (a lazy.nvim config that imports lua/plugins, as LazyVim's starter does).

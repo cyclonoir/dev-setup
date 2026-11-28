@@ -14,6 +14,7 @@ enable_builtin_templates = true
 builtin_ids = [@BUILTIN_IDS@]
 enable_community_templates = true
 community_ids = [@COMMUNITY_IDS@]
+@USER_TEMPLATES@
 
 # Records the palette and mode for Neovim, which switches to the matching colorscheme
 # (~/.config/nvim/lua/plugins/noctalia-theme.lua). A hook with the same name in config.toml
