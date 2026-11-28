@@ -88,6 +88,12 @@ LOGIN_SHELL="/usr/bin/fish"
 DOTFILES_REPO_HTTPS="https://github.com/cyclonoir/dotfiles_chezmoi.git"
 DOTFILES_REPO_SSH="git@personal.github.com:cyclonoir/dotfiles_chezmoi.git"
 DOTFILES_SOURCE="$HOME/.local/share/chezmoi"
+# This repo, switched to SSH the same way (it's cloned over HTTPS to bootstrap a machine).
+DEV_SETUP_REPO_HTTPS="https://github.com/cyclonoir/dev-setup.git"
+DEV_SETUP_REPO_SSH="git@personal.github.com:cyclonoir/dev-setup.git"
+# SSH checks GitHub's host key against this file. The keys come from GitHub's API, over HTTPS.
+KNOWN_HOSTS="$HOME/.ssh/known_hosts"
+GITHUB_META_URL="https://api.github.com/meta"
 # The age identity that decrypts the repo's encrypted files; the repo writes it on the first apply.
 AGE_KEY="$HOME/.config/chezmoi/key.txt"
 HYPR_HELPERS=(dev-hypr-keybinds dev-hypr-pop dev-hypr-gaps dev-hypr-zoom)

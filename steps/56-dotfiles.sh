@@ -2,7 +2,7 @@
 # Step: your dotfiles, from the chezmoi repo. The first run clones it over HTTPS and applies it, which
 # asks for the age passphrase once: that decrypts the key for the repo's encrypted files (SSH keys, the
 # work server list). Then origin switches to SSH, through the personal.github.com host the repo's SSH
-# config just set up, so you can push. From then on the dotfiles are chezmoi's to manage (chezmoi
+# config just set up, so you can push; so does this repo's, and GitHub's host keys go into known_hosts. From then on the dotfiles are chezmoi's to manage (chezmoi
 # update, chezmoi apply); later runs of this step don't apply them again.
 # Runs before the theme step, which adds its Neovim spec to the config this step brings.
 
@@ -34,11 +34,36 @@ else
   run chezmoi apply
 fi
 
-origin=$(git -C "$DOTFILES_SOURCE" remote get-url origin 2>/dev/null || true)
-if [[ "$origin" == "$DOTFILES_REPO_SSH" ]]; then
-  ok "dotfiles origin: $DOTFILES_REPO_SSH"
-elif [[ "$origin" == "$DOTFILES_REPO_HTTPS" ]] || is_dry_run; then
-  run git -C "$DOTFILES_SOURCE" remote set-url origin "$DOTFILES_REPO_SSH"
+# GitHub's host keys, so the first SSH push doesn't stop at "Host key verification failed". They come
+# from GitHub's API over HTTPS (TLS vouches for them); keys already there, hashed or not, are skipped.
+github_keys=$(curl -fsSL "$GITHUB_META_URL" | jq -r '.ssh_keys[]') && [[ -n "$github_keys" ]] \
+  || die "Couldn't read GitHub's SSH host keys from $GITHUB_META_URL."
+while IFS= read -r key; do
+  if grep -qsF " $key" "$KNOWN_HOSTS"; then
+    ok "known host: github.com ${key%% *}"
+  else
+    ensure_line "$KNOWN_HOSTS" "github.com $key"
+  fi
+done <<<"$github_keys"
+
+# Switch a repo's origin from its HTTPS clone URL (with or without .git) to SSH, through the
+# personal.github.com host the dotfiles' SSH config defines. Any other origin is left alone.
+# Usage: origin_to_ssh NAME DIR HTTPS_URL SSH_URL
+origin_to_ssh() {
+  local name=$1 dir=$2 https=$3 ssh=$4 origin
+  origin=$(git -C "$dir" remote get-url origin 2>/dev/null || true)
+  if [[ "$origin" == "$ssh" ]]; then
+    ok "$name origin: $ssh"
+  elif [[ "$origin" == "$https" || "$origin" == "${https%.git}" ]] || is_dry_run; then
+    run git -C "$dir" remote set-url origin "$ssh"
+  else
+    warn "$name origin is ${origin:-not set}, not $https; left as it is."
+  fi
+}
+
+origin_to_ssh dotfiles "$DOTFILES_SOURCE" "$DOTFILES_REPO_HTTPS" "$DOTFILES_REPO_SSH"
+if [[ -d "$DEV_SETUP_ROOT/.git" ]]; then
+  origin_to_ssh dev-setup "$DEV_SETUP_ROOT" "$DEV_SETUP_REPO_HTTPS" "$DEV_SETUP_REPO_SSH"
 else
-  warn "dotfiles origin is ${origin:-not set}, not $DOTFILES_REPO_HTTPS; left as it is."
+  warn "$DEV_SETUP_ROOT isn't a git clone, so its origin can't switch to SSH."
 fi
