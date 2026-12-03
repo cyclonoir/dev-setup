@@ -15,7 +15,7 @@
 source "$(dirname "$0")/../lib/common.sh"
 
 greetd_unit="greetd.service"
-sync_rules="/etc/polkit-1/rules.d/49-noctalia-greeter-sync.rules"
+sync_rules="/etc/polkit-1/rules.d/49-noctalia-greeter-passwordless-sync.rules"
 
 # Installing a display manager package can take over the login screen. Remember what was active.
 dm_before=$(active_display_manager)
