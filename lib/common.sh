@@ -466,7 +466,10 @@ pam_insert() {
 
 # --- Users and groups -----------------------------------------------------------------------
 
-user_in_group() { id -nG "$1" 2>/dev/null | tr ' ' '\n' | grep -xF "$2" >/dev/null; }
+# True if USER is in the member list of local GROUP (what gpasswd -a adds to). Not `id -nG`: on an AD
+# account it exits non-zero when one of the groups has no name, and group names there contain spaces
+# ("domain users"), so its output can't be split into names. Usage: user_in_group USER GROUP
+user_in_group() { getent group "$2" | cut -d: -f4 | tr ',' '\n' | grep -xF "$1" >/dev/null; }
 
 # DEV_USER's login shell as the system resolves it: /etc/passwd for a local account, SSSD for AD.
 login_shell() { getent passwd "$DEV_USER" | cut -d: -f7; }
