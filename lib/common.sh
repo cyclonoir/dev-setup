@@ -472,6 +472,9 @@ pam_insert() {
 # ("domain users"), so its output can't be split into names. Usage: user_in_group USER GROUP
 user_in_group() { getent group "$2" | cut -d: -f4 | tr ',' '\n' | grep -xF "$1" >/dev/null; }
 
+# True if DEV_USER is a local account (in /etc/passwd), false for an AD (SSSD) one.
+is_local_account() { awk -F: -v u="$DEV_USER" '$1 == u { f = 1 } END { exit !f }' /etc/passwd; }
+
 # DEV_USER's login shell as the system resolves it: /etc/passwd for a local account, SSSD for AD.
 login_shell() { getent passwd "$DEV_USER" | cut -d: -f7; }
 

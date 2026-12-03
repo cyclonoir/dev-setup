@@ -84,6 +84,10 @@ theme in Claude Code's `/theme`.
 - Some steps edit package conffiles (`/etc/pam.d/sudo` with `--with fingerprint`, greetd's PAM file).
   If a later update of that package changes the same file, unattended-upgrades holds it back for a
   manual `apt upgrade`, which asks whether to keep your version.
+- With `--with fingerprint` on an AD account, a fingerprint never reaches SSSD, so it doesn't renew the
+  offline sign-in allowance IT sets (`offline_credentials_expiration`). Type your password for `sudo` or
+  at the lock screen now and then while on the office network or VPN; once the allowance runs out, the
+  login screen refuses you until the laptop is on the office network.
 - With Noctalia Greeter as the login screen (`--switch-dm`), a GNOME session can't lock its screen:
   GNOME Shell only locks when GDM is running. GNOME stays installed as IT's fallback session, and the
   greeter lists it as "Ubuntu".

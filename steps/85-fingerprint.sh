@@ -57,4 +57,7 @@ if ! is_dry_run && ! grep -qE "$FPRINT_ENROLLED_PATTERN" <<<"$devices"; then
 fi
 if ((CHANGED > before)); then
   notice "Fingerprint now works for sudo, admin prompts and Noctalia's lock screen (its fingerprint setting is on by default). The login screen stays password-only."
+  if ! is_local_account; then
+    notice "A fingerprint never reaches SSSD, so it doesn't renew the offline sign-in allowance IT sets. Type your password for sudo or at the lock screen now and then while on the office network or VPN; once the allowance runs out, the login screen refuses you until you're on the office network."
+  fi
 fi
