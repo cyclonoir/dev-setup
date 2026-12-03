@@ -86,6 +86,7 @@ if [[ "$SWITCH_DM" == 1 ]]; then
     # so a failure here never leaves the machine without a login screen.
     sudo_run systemctl enable --force "$greetd_unit"
     notice "Reboot to switch to Noctalia Greeter. Rollback: Ctrl+Alt+F3, log in, then: $rollback && sudo reboot"
+    notice "With Noctalia Greeter as the login screen, a GNOME session can't lock its screen (GNOME's lock needs GDM). The greeter lists GNOME as \"Ubuntu\"."
   fi
   # Also when greetd is already active (an earlier switch stopped before this, or greetd was enabled
   # by hand): otherwise the next gdm3 upgrade switches back. Debian's greetd package installs it in
