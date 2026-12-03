@@ -139,8 +139,7 @@ cat <<'EOF'
 EOF
 if [[ "$WORK_MACHINE" == 1 ]]; then
   cat <<'EOF'
-  - FortiClient VPN connects from the Hyprland session
-  - Intune app still shows Compliant
+  - FortiClient VPN connects from the Hyprland session (IT supports it in GNOME only: use that session if it doesn't)
   - ssh -T git@work.github.com greets your work GitHub account; ssh -T git@ssh.dev.azure.com authenticates
 EOF
 fi

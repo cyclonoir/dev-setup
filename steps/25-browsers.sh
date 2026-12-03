@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Step: Vivaldi (main browser), plus Microsoft Edge on a work machine (--work): Intune and
-# Conditional Access on Linux go through Edge. Each is bootstrapped from its vendor's apt repo; once
-# installed, the vendor's package maintains its own repo entry (Edge replaces ours with a
-# repos/edge-stable entry), so repo setup is skipped from then on to avoid configuring a repo twice.
+# Step: Vivaldi (main browser), plus Microsoft Edge on a work machine (--work): the keymap's work
+# browser. Each is bootstrapped from its vendor's apt repo; once installed, the vendor's package
+# maintains its own repo entry (Edge replaces ours with a repos/edge-stable entry), so repo setup is
+# skipped from then on to avoid configuring a repo twice.
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"

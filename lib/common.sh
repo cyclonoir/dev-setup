@@ -266,8 +266,8 @@ check_it_baseline() {
   check warn "Disk encrypted (LUKS)" bash -c 'lsblk -rno FSTYPE | grep -qx crypto_LUKS'
   check warn "Domain joined (realm list)" bash -c 'realm list --name-only | grep -q .'
   check warn "Sophos running (sophos-spl)" systemctl is-active --quiet sophos-spl
+  check warn "Nessus Agent running (nessusagent)" systemctl is-active --quiet nessusagent
   check warn "FortiClient installed" pkg_installed forticlient
-  check warn "Intune app installed" pkg_installed intune-portal
   check warn "GNOME installed (fallback session for IT and FortiClient)" pkg_installed gnome-shell
 }
 
