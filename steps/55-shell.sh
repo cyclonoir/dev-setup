@@ -24,7 +24,7 @@ install_template "$FILES_DIR/fish/dev-setup.fish" "$FISH_DROPIN" 0644 "" "MISE=$
 
 if [[ "$(login_shell)" == "$LOGIN_SHELL" ]]; then
   ok "login shell: $LOGIN_SHELL"
-elif awk -F: -v u="$DEV_USER" '$1 == u { f = 1 } END { exit !f }' /etc/passwd; then
+elif is_local_account; then
   backup_file /etc/passwd sudo
   sudo_run chsh -s "$LOGIN_SHELL" "$DEV_USER"
   notice "Log out and back in to use fish as your login shell."
