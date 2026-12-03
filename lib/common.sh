@@ -34,7 +34,8 @@ WALLPAPER_INTERVAL_SECONDS=1800   # a random one from the folder every 30 minute
 
 # git-delta is the pager your gitconfig names (delta); git-lfs and lazygit are used by git and Neovim.
 # libicu78 is the ICU library mise's .NET needs (dotnet aborts without it; minimal installs lack it).
-PKGS_BASE=(build-essential git git-lfs git-delta lazygit libicu78 curl ca-certificates gpg jq unzip ripgrep fd-find tmux btop)
+# python3-venv is what `python3 -m venv` needs: Neovim's Mason installs its Python-based tools into venvs.
+PKGS_BASE=(build-essential git git-lfs git-delta lazygit libicu78 python3-venv curl ca-certificates gpg jq unzip ripgrep fd-find tmux btop)
 # The tools your fish config sets up or calls (7zip for zipdir). atuin and vivid come from mise instead:
 # Ubuntu's atuin uses `bind -k`, which fish 4 removed, and its vivid lacks the ansi theme.
 PKGS_SHELL=(fish starship zoxide eza bat fzf 7zip)
