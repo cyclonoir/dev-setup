@@ -4,7 +4,7 @@ Scripts that configure an Ubuntu 26.04 machine as my desktop and dev environment
 or a personal machine. They follow the "My Ubuntu 26.04 Desktop & Dev Setup" guide.
 
 They work for an AD (SSSD) account or a local one; the user is whoever runs them. On the work laptop
-they sit on top of IT's compliance baseline (LUKS, AD join, Intune, Sophos, FortiClient), which
+they sit on top of IT's compliance baseline (LUKS, AD join, Sophos, Nessus Agent, FortiClient), which
 `--work` and `verify.sh --work` check but never change.
 
 ## Usage
@@ -31,11 +31,11 @@ Options: `--only a,b`, `--skip a,b`, `--with fingerprint,umbriel`, `--work`, `--
 
 | Step | What it does |
 | --- | --- |
-| `preflight` | Ubuntu 26.04, installs curl; with `--work`, warns about missing IT baseline items (LUKS, AD join, Sophos, FortiClient, Intune, GNOME fallback), never changing them |
+| `preflight` | Ubuntu 26.04, installs curl; with `--work`, warns about missing IT baseline items (LUKS, AD join, Sophos, Nessus Agent, FortiClient, GNOME fallback), never changing them |
 | `base` | Build tools, git, git-lfs, delta (git's pager), lazygit, ripgrep, fd (`fd` link), tmux, btop; apt pin keeping Microsoft's .NET packages out |
 | `fonts` | JetBrainsMono Nerd Font + Symbols Nerd Font (nerd-fonts releases) in `~/.local/share/fonts`; fontconfig rule making it the default monospace (foot picks it up) |
 | `hyprland` | Hyprland 0.53, portal (screen sharing), polkit agent, wl-clipboard, brightnessctl, foot; hyprland-guiutils (Hyprland's own dialogs), which Ubuntu only packages from 26.10, so on 26.04 it is rebuilt from the 26.10 source package (build dependencies are removed again) |
-| `browsers` | Vivaldi from its vendor's repo; on a work machine (`--work`) also Microsoft Edge, which Intune/Conditional Access need |
+| `browsers` | Vivaldi from its vendor's repo; on a work machine (`--work`) also Microsoft Edge, the keymap's work browser |
 | `noctalia` | Noctalia APT repo + `noctalia` |
 | `hypr-config` | `~/.config/hypr/dev-setup.conf`: the whole keymap (ported from Omarchy, shell actions via Noctalia; SUPER+K searches it), autostart, `DOTNET_ROOT`; helper scripts in `~/.local/bin`; `hyprland.conf` created without Hyprland's default binds, plus one `source =` line; power button opens Noctalia's session menu (logind drop-in, active after reboot) |
 | `mise` | mise, bash activation, `neovim node go dotnet@10 gh` (GitHub CLI), Claude Code (`claude@latest`: Anthropic's release binaries; update with `mise upgrade claude`), chezmoi, tree-sitter CLI (nvim-treesitter needs a newer one than Ubuntu's), CSharpier (`dotnet:csharpier`, a .NET tool), uv, atuin and vivid (Ubuntu's are too old for fish 4 and the `ansi` theme), `global.json` support |
@@ -67,8 +67,8 @@ Logs: `journalctl -b -u greetd`.
 
 ## Not automated
 
-Windows VM creation, screen-sharing tests, the greeter's "Sync Now" button, choosing the Noctalia
-theme in Claude Code's `/theme` and, on the work laptop, Intune compliance.
+Windows VM creation, screen-sharing tests, the greeter's "Sync Now" button and choosing the Noctalia
+theme in Claude Code's `/theme`.
 `verify.sh` lists these at the end.
 
 ## Notes
@@ -80,7 +80,7 @@ theme in Claude Code's `/theme` and, on the work laptop, Intune compliance.
   only adds tools missing from your global mise config.
 - On an AD account, fish as your login shell is an `sss_override` kept in SSSD's cache on this machine.
   Deleting that cache (a common SSSD fix) puts you back on bash until `./install.sh --only shell` runs
-  again, and IT's `override_shell` in `/etc/sssd/sssd.conf`, if set, wins over it.
+  again. An `override_shell` in `/etc/sssd/sssd.conf` would win over it; IT's setup doesn't set one.
 - Some steps edit package conffiles (`/etc/pam.d/sudo` with `--with fingerprint`, greetd's PAM file).
   If a later update of that package changes the same file, unattended-upgrades holds it back for a
   manual `apt upgrade`, which asks whether to keep your version.

@@ -15,5 +15,7 @@ else
   run ln -s /usr/bin/fdfind "$HOME/.local/bin/fd"
 fi
 
-# The Intune app adds packages.microsoft.com, whose .NET packages conflict with Ubuntu's.
+# Microsoft's main apt repo on packages.microsoft.com carries .NET packages that conflict with
+# Ubuntu's. Nothing here adds that repo (Edge has its own), but the Intune app does, and IT may bring
+# Intune back.
 install_file "$FILES_DIR/apt/dotnet-ubuntu-only.pref" /etc/apt/preferences.d/dotnet-ubuntu-only 0644 sudo

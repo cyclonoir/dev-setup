@@ -4,8 +4,8 @@
 # ~/.config/fish/config.fish stays yours.
 # A local account gets fish through chsh. An AD (SSSD) account isn't in /etc/passwd, so chsh can't
 # change it: sss_override sets the shell in SSSD's view of the account, on this machine only. SSSD
-# keeps that in its cache, so deleting the cache drops it (re-run this step), and IT's override_shell
-# in /etc/sssd/sssd.conf, if set, wins over it.
+# keeps that in its cache, so deleting the cache drops it (re-run this step). An override_shell in
+# /etc/sssd/sssd.conf would win over it; IT's setup doesn't set one.
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"
@@ -44,7 +44,7 @@ else
     if is_dry_run || [[ "$(login_shell)" == "$LOGIN_SHELL" ]]; then
       notice "Log out and back in to use fish as your login shell. SSSD keeps this setting in its cache: if the cache is ever deleted, run ./install.sh --only shell again."
     else
-      warn "SSSD still reports $(login_shell) as your login shell. If sudo systemctl restart sssd doesn't change that, IT's override_shell in /etc/sssd/sssd.conf wins over sss_override."
+      warn "SSSD still reports $(login_shell) as your login shell. If sudo systemctl restart sssd doesn't change that, look for an override_shell in /etc/sssd/sssd.conf: it wins over sss_override."
     fi
   fi
 fi
