@@ -84,6 +84,9 @@ theme in Claude Code's `/theme`.
 - Some steps edit package conffiles (`/etc/pam.d/sudo` with `--with fingerprint`, greetd's PAM file).
   If a later update of that package changes the same file, unattended-upgrades holds it back for a
   manual `apt upgrade`, which asks whether to keep your version.
+- With Noctalia Greeter as the login screen (`--switch-dm`), a GNOME session can't lock its screen:
+  GNOME Shell only locks when GDM is running. GNOME stays installed as IT's fallback session, and the
+  greeter lists it as "Ubuntu".
 - Theme: Noctalia writes each app's theme file and the line that loads it, on its first start and on
   every palette change; the `theme` step only picks the palette and templates. A choice made in Noctalia's
   Settings window is saved to `~/.local/state/noctalia/settings.toml` and wins over the managed config
