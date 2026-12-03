@@ -32,7 +32,7 @@ Options: `--only a,b`, `--skip a,b`, `--with fingerprint,umbriel`, `--work`, `--
 | Step | What it does |
 | --- | --- |
 | `preflight` | Ubuntu 26.04, installs curl; with `--work`, warns about missing IT baseline items (LUKS, AD join, Sophos, Nessus Agent, FortiClient, GNOME fallback), never changing them |
-| `base` | Build tools, git, git-lfs, delta (git's pager), lazygit, ripgrep, fd (`fd` link), tmux, btop; apt pin keeping Microsoft's .NET packages out |
+| `base` | Build tools, git, git-lfs, delta (git's pager), lazygit, python3-venv (for Mason's Python tools in Neovim), ripgrep, fd (`fd` link), tmux, btop; apt pin keeping Microsoft's .NET packages out |
 | `fonts` | JetBrainsMono Nerd Font + Symbols Nerd Font (nerd-fonts releases) in `~/.local/share/fonts`; fontconfig rule making it the default monospace (foot picks it up) |
 | `hyprland` | Hyprland 0.53, portal (screen sharing), polkit agent, wl-clipboard, brightnessctl, foot; hyprland-guiutils (Hyprland's own dialogs), which Ubuntu only packages from 26.10, so on 26.04 it is rebuilt from the 26.10 source package (build dependencies are removed again) |
 | `browsers` | Vivaldi from its vendor's repo; on a work machine (`--work`) also Microsoft Edge, the keymap's work browser |
