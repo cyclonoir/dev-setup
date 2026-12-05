@@ -26,6 +26,10 @@ polkit_agent = true
 [location]
 auto_locate = true
 
+# Weather in imperial units (Fahrenheit).
+[weather]
+unit = "imperial"
+
 # Wallpapers: a random one from this folder every so often (downloaded by the theme step).
 [wallpaper]
 directory = "@WALLPAPER_DIR@"
