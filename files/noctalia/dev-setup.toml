@@ -16,6 +16,11 @@ enable_community_templates = true
 community_ids = [@COMMUNITY_IDS@]
 @USER_TEMPLATES@
 
+# Noctalia answers admin password prompts (installing software, changing network connections) in
+# its own style, replacing hyprpolkitagent's plain Qt dialog.
+[shell]
+polkit_agent = true
+
 # Wallpapers: a random one from this folder every so often (downloaded by the theme step).
 [wallpaper]
 directory = "@WALLPAPER_DIR@"

@@ -40,7 +40,11 @@ PKGS_BASE=(build-essential git git-lfs git-delta lazygit libicu78 python3-venv c
 # Ubuntu's atuin uses `bind -k`, which fish 4 removed, and its vivid lacks the ansi theme.
 PKGS_SHELL=(fish starship zoxide eza bat fzf 7zip)
 PKGS_SHELL_AD=(sssd-tools)   # sss_override, which sets an AD (SSSD) account's login shell
-PKGS_HYPRLAND=(hyprland xdg-desktop-portal-hyprland hyprpolkitagent wl-clipboard brightnessctl "$TERMINAL_PKG")
+PKGS_HYPRLAND=(hyprland xdg-desktop-portal-hyprland wl-clipboard brightnessctl "$TERMINAL_PKG")
+# Admin password prompts (polkit) come from Noctalia's own agent, turned on in the managed config, so
+# they match the shell. polkit takes one agent per session, and this unstyled Qt one starts with every
+# graphical session once installed, so the theme step removes it.
+POLKIT_AGENT_REPLACED_PKG="hyprpolkitagent"
 # Hyprland 0.53 warns at every start without hyprland-guiutils (its own dialogs: "app not responding",
 # permission prompts), which Ubuntu only packages from 26.10 on. On 26.04 the hyprland step rebuilds
 # the 26.10 source package against 26.04's libraries. The ~devsetup suffix sorts below the archive's

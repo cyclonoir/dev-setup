@@ -39,5 +39,5 @@ if ((hypr_changed)); then
     # The redirect sits inside sh -c so a dry run still prints the command.
     run sh -c 'hyprctl reload >/dev/null' || true
   fi
-  notice "Log out and into the Hyprland session so the autostart lines (Noctalia, polkit agent) take effect."
+  notice "Log out and into the Hyprland session so the autostart line (Noctalia) takes effect."
 fi
