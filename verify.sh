@@ -129,6 +129,7 @@ section "Check these by hand"
 cat <<'EOF'
   - Noctalia Greeter accepts your username; Hyprland starts with the Noctalia bar
   - Power button opens the session menu (after a reboot)
+  - With another monitor connected, closing the lid turns the laptop screen off and opening it turns it back on
   - Launcher, control center, volume and brightness keys work (keymap: ~/.config/hypr/dev-setup.conf)
   - foot, tmux, btop, Nautilus, Neovim and window borders follow Noctalia's palette
   - Claude Code uses the Noctalia theme (choose it once in /theme)
