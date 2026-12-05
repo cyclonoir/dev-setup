@@ -63,6 +63,12 @@ PKGS_BROWSERS=(vivaldi-stable)
 PKGS_WORK_BROWSERS=(microsoft-edge-stable)   # only with --work (work laptop)
 PKGS_NOCTALIA=(noctalia)
 PKGS_PODMAN=(podman podman-compose uidmap)
+# Ubuntu confines Podman under its own AppArmor profile, and pasta's profile doesn't accept signals
+# from it. Removing a container's network then fails with "rootless netns: kill network process:
+# permission denied" and leaves the container behind (LP: #2154379). The podman step adds this rule
+# to the profile until Ubuntu ships a fix.
+PASTA_APPARMOR_PROFILE="/etc/apparmor.d/usr.bin.pasta"
+PASTA_PODMAN_SIGNAL_RULE="signal (receive) peer=podman,"
 PKGS_VIRT=(qemu-system-x86 libvirt-daemon-system libvirt-clients virt-manager ovmf swtpm swtpm-tools cpu-checker)
 PKGS_GREETD=(greetd noctalia-greeter)
 PKGS_FPRINTD=(fprintd)                 # the service; installed first so the reader can be checked
@@ -486,4 +492,10 @@ login_shell() { getent passwd "$DEV_USER" | cut -d: -f7; }
 # (both forms are valid in these files). Usage: subid_has_range FILE
 subid_has_range() {
   [[ -f "$1" ]] && awk -F: -v u="$DEV_USER" -v id="$(id -u)" '$1 == u || $1 == id { f = 1 } END { exit !f }' "$1"
+}
+
+# True if pasta's AppArmor profile has PASTA_PODMAN_SIGNAL_RULE, at any indentation.
+pasta_lets_podman_signal() {
+  [[ -f "$PASTA_APPARMOR_PROFILE" ]] && awk -v rule="$PASTA_PODMAN_SIGNAL_RULE" \
+    '{ sub(/^[ \t]+/, "") } $0 == rule { f = 1 } END { exit !f }' "$PASTA_APPARMOR_PROFILE"
 }
