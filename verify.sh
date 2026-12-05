@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Check the machine against the setup guide's checklist. Read-only.
 # Exit code is non-zero if any required check fails; "!!" items are warnings.
-# Usage: ./verify.sh [--work]   (--work adds Edge and IT's work-machine baseline checks)
+# Usage: ./verify.sh [--work]   (--work adds Edge, wine-wpf and IT's work-machine baseline checks)
 
 # shellcheck source=lib/common.sh
 source "$(dirname "$0")/lib/common.sh"
@@ -98,6 +98,13 @@ check fail "pasta's AppArmor profile lets Podman stop it (LP: #2154379)" pasta_l
 check fail "podman.socket enabled" systemctl --user is-enabled -q podman.socket
 check fail "podman compose runs docker-compose" bash -c 'podman compose version 2>/dev/null | grep -q "Docker Compose"'
 check fail "podman compose doesn't announce its provider: $CONTAINERS_DROPIN" test -f "$CONTAINERS_DROPIN"
+
+if [[ "$WORK_MACHINE" == 1 ]]; then
+  section "wine-wpf (work laptop)"
+  check fail "launcher installed: $WINE_WPF_BIN" test -x "$WINE_WPF_BIN"
+  check fail "image's Containerfile: $WINE_WPF_DIR/Containerfile" test -f "$WINE_WPF_DIR/Containerfile"
+  check fail "Hyprland floats Wine's popup dialogs (wine-popups-float)" grep -qF wine-popups-float "$HYPR_MANAGED_CONF"
+fi
 
 section "Virtualization"
 check fail "KVM acceleration available (else turn on AMD-V/SVM in the BIOS)" kvm-ok

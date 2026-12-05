@@ -7,7 +7,7 @@
 source "$(dirname "$0")/lib/common.sh"
 
 # Every step in run order. Optional steps only run when named with --with (or --only).
-ALL_STEPS=(preflight base fonts hyprland browsers noctalia hypr-config mise shell dotfiles theme podman virt greetd fingerprint umbriel)
+ALL_STEPS=(preflight base fonts hyprland browsers noctalia hypr-config mise shell dotfiles theme podman wine-wpf virt greetd fingerprint umbriel)
 OPTIONAL_STEPS=(fingerprint umbriel)
 
 contains() {
@@ -31,7 +31,8 @@ Options:
   --skip STEP[,STEP...]   Skip these steps
   --with STEP[,STEP...]   Also run optional steps: fingerprint (fingerprint for sudo, admin
                           prompts and the lock screen), umbriel (extra login session to trial)
-  --work                  Work laptop: install Edge; preflight also checks IT's baseline (read-only)
+  --work                  Work laptop: install Edge and wine-wpf; preflight also checks IT's
+                          baseline (read-only)
   --dry-run               Print commands instead of running them
   --switch-dm             Let the greetd step replace GDM as the login screen (takes effect on reboot)
   -h, --help              Show this help

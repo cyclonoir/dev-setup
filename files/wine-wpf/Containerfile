@@ -1,0 +1,34 @@
+# Wine for running WPF (.NET) apps on Linux: Wine and a ready Wine prefix, not the app. The wine-wpf
+# launcher bind-mounts the app's folder and builds this image on first use.
+FROM debian:trixie
+
+RUN dpkg --add-architecture i386 \
+	&& apt-get update \
+	&& apt-get install -y --no-install-recommends ca-certificates curl gnupg cabextract unzip \
+	&& mkdir -pm755 /etc/apt/keyrings \
+	&& curl -fsSL https://dl.winehq.org/wine-builds/winehq.key -o /etc/apt/keyrings/winehq-archive.key \
+	&& curl -fsSL https://dl.winehq.org/wine-builds/debian/dists/trixie/winehq-trixie.sources \
+		-o /etc/apt/sources.list.d/winehq-trixie.sources \
+	&& apt-get update \
+	&& apt-get install -y --install-recommends winehq-stable \
+	&& curl -fsSL https://raw.githubusercontent.com/Winetricks/winetricks/master/src/winetricks \
+		-o /usr/local/bin/winetricks \
+	&& chmod +x /usr/local/bin/winetricks \
+	&& rm -rf /var/lib/apt/lists/*
+
+# Wine reports the Windows identity as <hostname>\<user name>, so the user is named after you.
+# wine-wpf maps your host uid onto this uid 1000.
+ARG USER_NAME
+RUN useradd -m -u 1000 -s /bin/bash "$USER_NAME"
+USER $USER_NAME
+WORKDIR /home/$USER_NAME
+ENV WINEPREFIX=/home/$USER_NAME/.wine WINEARCH=win64 WINEDEBUG=-all
+
+# ~/Documents exists before the prefix is made, so Wine links My Documents to it and wine-wpf can
+# mount a host folder there. WPF FailFasts on its first dialog without corefonts and tahoma, and
+# renders in software only (no GPU in the container).
+RUN mkdir -p Documents \
+	&& wineboot --init \
+	&& winetricks -q corefonts tahoma \
+	&& wine reg add 'HKCU\Software\Microsoft\Avalon.Graphics' /v DisableHWAcceleration /t REG_DWORD /d 1 /f \
+	&& wineserver -w

@@ -1,0 +1,57 @@
+#!/usr/bin/env bash
+# Run a Windows WPF (.NET) app under Wine in rootless Podman, as you, on the host's network.
+# Installed by dev-setup's wine-wpf step. Builds its image from IMAGE_DIR on first use (minutes).
+#
+#   wine-wpf [--domain NAME] [--documents DIR] EXE [ARG...]
+#
+#   EXE          the app's .exe on the host; its folder is mounted read-only, so a rebuild needs no
+#                image rebuild
+#   --domain     the container's hostname, which Wine reports as the Windows domain, so the app sees
+#                NAME\<you> as the Windows identity (default: this machine's hostname)
+#   --documents  host folder used as the app's My Documents, kept between runs (default: none)
+#
+# Uses Wine's Wayland driver (no DISPLAY): through Xwayland, the transparent margins of WPF's
+# AllowsTransparency windows render black.
+set -euo pipefail
+
+IMAGE_DIR="$HOME/.local/share/wine-wpf"
+IMAGE=localhost/wine-wpf
+USER_NAME=$(id -un)
+
+usage() { sed -n '5,11s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+
+domain=$(hostname)
+documents=
+while (($#)); do
+  case $1 in
+    --domain) domain=${2:?--domain needs a value}; shift 2 ;;
+    --documents) documents=${2:?--documents needs a value}; shift 2 ;;
+    -h | --help) usage ;;
+    --) shift; break ;;
+    -*) echo "Unknown option: $1" >&2; usage ;;
+    *) break ;;
+  esac
+done
+(($#)) || usage
+exe=$(realpath -e "$1") || { echo "No such file: $1" >&2; exit 1; }
+shift
+
+podman image exists "$IMAGE" || podman build -t "$IMAGE" --build-arg USER_NAME="$USER_NAME" "$IMAGE_DIR"
+
+# --userns keep-id: your uid is the image's uid 1000, so files the app writes to DIR are yours.
+mounts=(-v "$(dirname "$exe"):/app:ro")
+if [[ -n "$documents" ]]; then
+  mkdir -p "$documents"
+  mounts+=(-v "$(realpath "$documents"):/home/$USER_NAME/Documents")
+fi
+
+exec podman run --rm \
+  --hostname "$domain" \
+  --network host \
+  --userns keep-id:uid=1000,gid=1000 \
+  -e XDG_RUNTIME_DIR=/tmp \
+  -e WAYLAND_DISPLAY=wayland-0 \
+  -v "$XDG_RUNTIME_DIR/${WAYLAND_DISPLAY:?needs a Wayland session}:/tmp/wayland-0" \
+  -v /etc/localtime:/etc/localtime:ro \
+  "${mounts[@]}" \
+  "$IMAGE" wine "/app/$(basename "$exe")" "$@"

@@ -74,6 +74,10 @@ PASTA_PODMAN_SIGNAL_RULE="signal (receive) peer=podman,"
 # Podman reads containers.conf.d drop-ins after containers.conf, so engine options go here and
 # containers.conf stays yours.
 CONTAINERS_DROPIN="$HOME/.config/containers/containers.conf.d/dev-setup.conf"
+# wine-wpf step (work laptop, --work): the wine-wpf launcher runs a Windows WPF app under Wine in
+# rootless Podman, building its image from the Containerfile in WINE_WPF_DIR on first use.
+WINE_WPF_BIN="$HOME/.local/bin/wine-wpf"
+WINE_WPF_DIR="$HOME/.local/share/wine-wpf"
 PKGS_VIRT=(qemu-system-x86 libvirt-daemon-system libvirt-clients virt-manager ovmf swtpm swtpm-tools cpu-checker)
 PKGS_GREETD=(greetd noctalia-greeter)
 PKGS_FPRINTD=(fprintd)                 # the service; installed first so the reader can be checked
