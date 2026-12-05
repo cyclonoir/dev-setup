@@ -15,7 +15,9 @@ UBUNTU_CODENAME="resolute"
 GREETER_SESSION="Hyprland"
 # claude = Claude Code (aqua:anthropics/claude-code release binaries). tree-sitter is the CLI LazyVim's
 # nvim-treesitter needs (Ubuntu's is too old); dotnet:csharpier is the C# formatter, a .NET tool.
-MISE_TOOLS=(neovim@latest node@lts go@latest dotnet@10 gh@latest claude@latest chezmoi@latest tree-sitter@latest dotnet:csharpier@latest uv@latest atuin@latest vivid@latest)
+# docker-compose is Docker's release binary. `podman compose` prefers it to podman-compose, which lacks
+# `up --wait`. docker-compose drives Podman through podman.socket, which the podman step enables.
+MISE_TOOLS=(neovim@latest node@lts go@latest dotnet@10 gh@latest claude@latest chezmoi@latest tree-sitter@latest dotnet:csharpier@latest uv@latest atuin@latest vivid@latest docker-compose@latest)
 # Theme step: the Noctalia palette (a community palette: https://api.noctalia.dev/palettes; Everforest
 # matches Omarchy's) and the app templates Noctalia renders it into. Built-in template IDs:
 # `noctalia theme --list-templates`; community IDs: github.com/noctalia-dev/community-templates.
@@ -69,6 +71,9 @@ PKGS_PODMAN=(podman podman-compose uidmap)
 # to the profile until Ubuntu ships a fix.
 PASTA_APPARMOR_PROFILE="/etc/apparmor.d/usr.bin.pasta"
 PASTA_PODMAN_SIGNAL_RULE="signal (receive) peer=podman,"
+# Podman reads containers.conf.d drop-ins after containers.conf, so engine options go here and
+# containers.conf stays yours.
+CONTAINERS_DROPIN="$HOME/.config/containers/containers.conf.d/dev-setup.conf"
 PKGS_VIRT=(qemu-system-x86 libvirt-daemon-system libvirt-clients virt-manager ovmf swtpm swtpm-tools cpu-checker)
 PKGS_GREETD=(greetd noctalia-greeter)
 PKGS_FPRINTD=(fprintd)                 # the service; installed first so the reader can be checked

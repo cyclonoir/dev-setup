@@ -57,3 +57,16 @@ else
     fi
   fi
 fi
+
+# docker-compose, a mise tool, reaches Podman through Podman's Docker-compatible API socket.
+if systemctl --user is-enabled -q podman.socket 2>/dev/null; then
+  ok "podman.socket enabled"
+elif systemctl --user show-environment >/dev/null 2>&1; then
+  run systemctl --user enable --now podman.socket
+else
+  warn "No systemd user session to enable podman.socket in; in your desktop session run: systemctl --user enable --now podman.socket"
+fi
+
+# docker-compose is the expected provider, so `podman compose` needn't announce it on every run.
+install_content "[engine]
+compose_warning_logs = false" "$CONTAINERS_DROPIN" 0644

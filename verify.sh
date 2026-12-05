@@ -95,6 +95,9 @@ check fail "/etc/subgid range for $DEV_USER" subid_has_range /etc/subgid
 # shellcheck disable=SC2016  # expanded by the inner bash
 check fail "podman runs rootless" bash -c '[[ "$(podman info --format "{{.Host.Security.Rootless}}")" == true ]]'
 check fail "pasta's AppArmor profile lets Podman stop it (LP: #2154379)" pasta_lets_podman_signal
+check fail "podman.socket enabled" systemctl --user is-enabled -q podman.socket
+check fail "podman compose runs docker-compose" bash -c 'podman compose version 2>/dev/null | grep -q "Docker Compose"'
+check fail "podman compose doesn't announce its provider: $CONTAINERS_DROPIN" test -f "$CONTAINERS_DROPIN"
 
 section "Virtualization"
 check fail "KVM acceleration available (else turn on AMD-V/SVM in the BIOS)" kvm-ok
