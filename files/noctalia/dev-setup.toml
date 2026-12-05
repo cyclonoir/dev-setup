@@ -21,6 +21,11 @@ community_ids = [@COMMUNITY_IDS@]
 [shell]
 polkit_agent = true
 
+# Weather and sunrise/sunset times follow your location, found from your IP address (on a VPN, the
+# VPN's exit address).
+[location]
+auto_locate = true
+
 # Wallpapers: a random one from this folder every so often (downloaded by the theme step).
 [wallpaper]
 directory = "@WALLPAPER_DIR@"
