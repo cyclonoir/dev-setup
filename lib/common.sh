@@ -108,7 +108,7 @@ KNOWN_HOSTS="$HOME/.ssh/known_hosts"
 GITHUB_META_URL="https://api.github.com/meta"
 # The age identity that decrypts the repo's encrypted files; the repo writes it on the first apply.
 AGE_KEY="$HOME/.config/chezmoi/key.txt"
-HYPR_HELPERS=(dev-hypr-keybinds dev-hypr-pop dev-hypr-gaps dev-hypr-zoom dev-hypr-lid)
+HYPR_HELPERS=(dev-hypr-keybinds dev-hypr-pop dev-hypr-gaps dev-hypr-zoom dev-hypr-lid dev-hypr-terminal-cwd)
 LOGIND_POWER_KEY_CONF="/etc/systemd/logind.conf.d/10-dev-setup-power-key.conf"
 HYPR_DIR="$HOME/.config/hypr"
 HYPR_MANAGED_CONF="$HYPR_DIR/dev-setup.conf"

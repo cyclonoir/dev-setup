@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+# Managed by ~/dev-setup. Print the directory of the shell in the active window, so SUPER+RETURN opens the new
+# terminal where you were (as Omarchy does). Prints $HOME when the active window isn't a terminal running a shell.
+set -euo pipefail
+
+active_shell_cwd() {
+  local window_pid shell_pid
+  window_pid=$(hyprctl activewindow -j | jq -r '.pid // empty')
+  [[ $window_pid ]] || return 1
+  shell_pid=$(pgrep -nP "$window_pid") || return 1
+  grep -qxF "$(readlink -f "/proc/$shell_pid/exe")" /etc/shells || return 1
+  readlink -e "/proc/$shell_pid/cwd"
+}
+
+active_shell_cwd || echo "$HOME"
