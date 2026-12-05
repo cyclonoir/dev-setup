@@ -47,6 +47,8 @@ check warn "hyprland.conf has no bind lines of its own (dev-setup.conf defines t
 section "Theme (Noctalia palette and app templates)"
 check fail "managed config exists: $NOCTALIA_MANAGED_CONF" test -f "$NOCTALIA_MANAGED_CONF"
 check fail "Noctalia accepts the managed config without warnings" noctalia_config_clean "$NOCTALIA_MANAGED_CONF"
+check fail "Noctalia's polkit agent is on (admin password prompts)" grep -qxF 'polkit_agent = true' "$NOCTALIA_MANAGED_CONF"
+check fail "$POLKIT_AGENT_REPLACED_PKG removed (it would answer admin prompts instead of Noctalia)" not pkg_installed "$POLKIT_AGENT_REPLACED_PKG"
 for f in "$FOOT_CONF" "$BTOP_CONF" "$(tmux_conf_file)"; do
   check fail "config exists for its template: $f" test -f "$f"
 done
@@ -130,7 +132,7 @@ cat <<'EOF'
   - Launcher, control center, volume and brightness keys work (keymap: ~/.config/hypr/dev-setup.conf)
   - foot, tmux, btop, Nautilus, Neovim and window borders follow Noctalia's palette
   - Claude Code uses the Noctalia theme (choose it once in /theme)
-  - An admin password prompt appears for a privileged action (polkit)
+  - An admin password prompt (e.g. installing an app from App Center) is Noctalia's, in its palette
   - Saved passwords persist across logins (keyring)
   - Browser screen sharing works in a test video call
   - Windows VM has network and is reachable over RDP

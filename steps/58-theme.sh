@@ -103,6 +103,15 @@ else
   wallpapers_added=1
 fi
 
+# The managed config turns on Noctalia's polkit agent, which only registers while the session has no
+# agent: hyprpolkitagent is stopped and removed first, so a running Noctalia takes over as soon as it
+# reloads the config below (otherwise at its next start).
+if pkg_installed "$POLKIT_AGENT_REPLACED_PKG"; then
+  info "Removing $POLKIT_AGENT_REPLACED_PKG: Noctalia's polkit agent answers admin password prompts instead"
+  run systemctl --user stop "$POLKIT_AGENT_REPLACED_PKG.service" || true
+  sudo_run env DEBIAN_FRONTEND=noninteractive apt-get purge -y "$POLKIT_AGENT_REPLACED_PKG"
+fi
+
 builtin_ids=$(toml_strings "${builtin[@]}")
 community_ids=$(toml_strings "${NOCTALIA_COMMUNITY_TEMPLATES[@]}")
 before=$CHANGED
