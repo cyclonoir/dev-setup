@@ -1,0 +1,101 @@
+#!/usr/bin/env bash
+# Make a website a launcher app, as Omarchy's web apps do: Vivaldi opens it in a window of its own
+# (no tabs or address bar), shown with the app's icon in Noctalia's launcher and window switcher.
+#
+#   dev-webapp add NAME URL ICON_URL   add, or replace, a web app; ICON_URL is a PNG (https:// or
+#                                      file://), e.g. from https://dashboardicons.com
+#   dev-webapp remove NAME
+#   dev-webapp list
+#
+# Each app is ~/.local/share/applications/webapp-SLUG.desktop and ~/.local/share/icons/webapp-SLUG.png,
+# SLUG being NAME in lowercase with other characters turned into "-". It runs in Vivaldi's Default
+# profile, so it shares the browser's sign-ins, cookies and extensions. Installed by ~/dev-setup.
+set -euo pipefail
+
+BROWSER=vivaldi-stable
+data_dir=${XDG_DATA_HOME:-$HOME/.local/share}
+apps_dir=$data_dir/applications
+icons_dir=$data_dir/icons
+
+usage() { sed -n '5,8s/^# \{0,1\}//p' "$0" >&2; exit 2; }
+die() { echo "dev-webapp: $*" >&2; exit 1; }
+
+slug() {
+  local s
+  s=$(sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g' <<<"${1,,}")
+  [[ -n "$s" ]] || die "NAME needs a letter or digit: '$1'"
+  printf '%s\n' "$s"
+}
+
+# The Wayland app_id Vivaldi gives an --app window: vivaldi-HOST_PATH-Default, with each "/" turned
+# into "_" and no query or fragment. StartupWMClass carries it, so Noctalia can match the window to
+# its launcher entry. https://outlook.office.com/mail/ -> vivaldi-outlook.office.com__mail_-Default
+window_class() {
+  local rest=${1#*://} host path name
+  host=${rest%%[/?#]*}
+  path=${rest:${#host}}
+  path=${path%%[?#]*}
+  host=${host##*@}   # no user info
+  host=${host%%:*}   # no port
+  name="${host,,}_${path:-/}"
+  printf 'vivaldi-%s-Default\n' "${name//\//_}"
+}
+
+add() {
+  (($# == 3)) || usage
+  local name=$1 url=$2 icon_url=$3 id class
+  [[ "$url" == *://* ]] || url="https://$url"
+  # A desktop entry's Exec line would need another layer of escaping for these; real URLs carry
+  # them percent-encoded.
+  [[ "$url" != *[[:space:]\"\`\$\\]* ]] || die "URL has a space, quote, \$ or backslash: percent-encode it"
+  id="webapp-$(slug "$name")"
+  class=$(window_class "$url")
+
+  mkdir -p "$apps_dir" "$icons_dir"
+  # Global, not local: the EXIT trap still reads it after add returns.
+  tmp=$(mktemp "$icons_dir/.$id.XXXXXX")
+  trap 'rm -f "$tmp"' EXIT
+  curl -fsSL -o "$tmp" "$icon_url" || die "couldn't download the icon: $icon_url"
+  [[ "$(head -c 4 "$tmp" | tail -c 3)" == PNG ]] || die "the icon isn't a PNG: $icon_url"
+  chmod 0644 "$tmp"
+  mv -f "$tmp" "$icons_dir/$id.png"
+
+  # Written last, and renamed into place, so the launcher never sees an entry without its icon.
+  # Exec doubles "%", which desktop entries reserve for field codes.
+  tmp=$(mktemp "$apps_dir/.$id.XXXXXX")
+  cat >"$tmp" <<EOF
+[Desktop Entry]
+Type=Application
+Name=$name
+Exec=$BROWSER "--app=${url//%/%%}"
+Icon=$icons_dir/$id.png
+StartupWMClass=$class
+Terminal=false
+EOF
+  chmod 0644 "$tmp"
+  mv -f "$tmp" "$apps_dir/$id.desktop"
+  echo "Added $name: open it from the launcher (SUPER+SPACE)."
+}
+
+remove() {
+  (($# == 1)) || usage
+  local id
+  id="webapp-$(slug "$1")"
+  [[ -f "$apps_dir/$id.desktop" ]] || die "no web app named '$1' (dev-webapp list shows them)"
+  rm -f "$apps_dir/$id.desktop" "$icons_dir/$id.png"
+  echo "Removed $1."
+}
+
+list() {
+  (($# == 0)) || usage
+  local f
+  for f in "$apps_dir"/webapp-*.desktop; do
+    [[ -e "$f" ]] && sed -n 's/^Name=//p' "$f"
+  done
+  return 0
+}
+
+case ${1:-} in
+  add | remove | list) cmd=$1; shift; "$cmd" "$@" ;;
+  *) usage ;;
+esac

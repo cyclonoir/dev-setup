@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Check the machine against the setup guide's checklist. Read-only.
 # Exit code is non-zero if any required check fails; "!!" items are warnings.
-# Usage: ./verify.sh [--work]   (--work adds Edge, wine-wpf and IT's work-machine baseline checks)
+# Usage: ./verify.sh [--work]   (--work adds Edge, wine-wpf, the Outlook web app and IT's work-machine
+# baseline checks)
 
 # shellcheck source=lib/common.sh
 source "$(dirname "$0")/lib/common.sh"
@@ -43,6 +44,13 @@ for helper in "${HYPR_HELPERS[@]}"; do
   check fail "helper installed: $helper" test -x "$HOME/.local/bin/$helper"
 done
 check warn "hyprland.conf has no bind lines of its own (dev-setup.conf defines the whole keymap)" not grep -qE "$HYPR_BIND_PATTERN" "$HYPR_DIR/hyprland.conf"
+
+section "Web apps"
+check fail "dev-webapp installed: $WEBAPP_BIN" test -x "$WEBAPP_BIN"
+if [[ "$WORK_MACHINE" == 1 ]]; then
+  check fail "$MAIL_APP_NAME web app in the launcher (work laptop)" \
+    bash -c "'$WEBAPP_BIN' list | grep -xF '$MAIL_APP_NAME' >/dev/null"
+fi
 
 section "Theme (Noctalia palette and app templates)"
 check fail "managed config exists: $NOCTALIA_MANAGED_CONF" test -f "$NOCTALIA_MANAGED_CONF"
@@ -154,6 +162,7 @@ EOF
 if [[ "$WORK_MACHINE" == 1 ]]; then
   cat <<'EOF'
   - FortiClient VPN connects from the Hyprland session (IT supports it in GNOME only: use that session if it doesn't)
+  - SUPER+SHIFT+E and the launcher's Outlook entry open Outlook in a window of its own, shown with Outlook's icon in the window switcher
   - ssh -T git@work.github.com greets your work GitHub account; ssh -T git@ssh.dev.azure.com authenticates
 EOF
 fi

@@ -78,6 +78,13 @@ CONTAINERS_DROPIN="$HOME/.config/containers/containers.conf.d/dev-setup.conf"
 # rootless Podman, building its image from the Containerfile in WINE_WPF_DIR on first use.
 WINE_WPF_BIN="$HOME/.local/bin/wine-wpf"
 WINE_WPF_DIR="$HOME/.local/share/wine-wpf"
+# webapps step: dev-webapp makes a website a launcher app (a Vivaldi --app window, as Omarchy's web
+# apps are). A work machine (--work) starts with this mail app, and the keymap's SUPER+SHIFT+E (Email,
+# Omarchy's key) opens its URL the same way on any machine. Hyprland reads a # in the URL as a comment.
+WEBAPP_BIN="$HOME/.local/bin/dev-webapp"
+MAIL_APP_NAME="Outlook"
+MAIL_APP_URL="https://outlook.office.com/mail/"
+MAIL_APP_ICON_URL="https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/microsoft-outlook.png"
 PKGS_VIRT=(qemu-system-x86 libvirt-daemon-system libvirt-clients virt-manager ovmf swtpm swtpm-tools cpu-checker)
 PKGS_GREETD=(greetd noctalia-greeter)
 PKGS_FPRINTD=(fprintd)                 # the service; installed first so the reader can be checked

@@ -18,7 +18,7 @@ if [[ ! -f "$main_conf" ]]; then
 fi
 
 install_template "$FILES_DIR/hypr/dev-setup.conf" "$HYPR_MANAGED_CONF" 0644 "" \
-  "HOME=$HOME" "TERMINAL=$TERMINAL_PKG"
+  "HOME=$HOME" "TERMINAL=$TERMINAL_PKG" "MAIL_APP_URL=$MAIL_APP_URL"
 ensure_line "$main_conf" "source = $HYPR_MANAGED_CONF"
 hypr_changed=$CHANGED   # the keymap or its source line changed (helpers below don't need a reload)
 
