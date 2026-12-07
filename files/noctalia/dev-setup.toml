@@ -30,6 +30,31 @@ auto_locate = true
 [weather]
 unit = "imperial"
 
+# The screen locks after 10 idle minutes and turns off after 11. After 15, the laptop suspends if it
+# is on battery. Each behavior sets every key, because Noctalia doesn't fill a missing key from its
+# defaults: a behavior that sets only enabled gets no action and a zero timeout, which turns it off.
+[idle]
+behavior_order = ["lock", "screen-off", "suspend-on-battery"]
+
+[idle.behavior.lock]
+action = "lock"
+enabled = true
+timeout = 600
+
+[idle.behavior.screen-off]
+action = "screen_off"
+enabled = true
+timeout = 660
+
+# The command asks UPower whether the laptop is on battery. On AC, or if the query fails, the laptop
+# stays awake. Unplugging it afterwards doesn't suspend it. The query runs again only after you use
+# the laptop and then leave it idle for another 15 minutes.
+[idle.behavior.suspend-on-battery]
+action = "custom"
+command = "busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery | grep -qx 'b true' && systemctl suspend"
+enabled = true
+timeout = 900
+
 # Wallpapers: a random one from this folder every so often (downloaded by the theme step).
 [wallpaper]
 directory = "@WALLPAPER_DIR@"
