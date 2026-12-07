@@ -110,6 +110,7 @@ check fail "podman compose doesn't announce its provider: $CONTAINERS_DROPIN" te
 if [[ "$WORK_MACHINE" == 1 ]]; then
   section "wine-wpf (work laptop)"
   check fail "launcher installed: $WINE_WPF_BIN" test -x "$WINE_WPF_BIN"
+  check fail "launcher installed: $WINE_DOTNET_BIN" test -x "$WINE_DOTNET_BIN"
   check fail "image's Containerfile: $WINE_WPF_DIR/Containerfile" test -f "$WINE_WPF_DIR/Containerfile"
   check fail "Hyprland floats Wine's popup dialogs (wine-popups-float)" grep -qF wine-popups-float "$HYPR_MANAGED_CONF"
 fi

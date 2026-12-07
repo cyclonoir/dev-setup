@@ -77,6 +77,7 @@ CONTAINERS_DROPIN="$HOME/.config/containers/containers.conf.d/dev-setup.conf"
 # wine-wpf step (work laptop, --work): the wine-wpf launcher runs a Windows WPF app under Wine in
 # rootless Podman, building its image from the Containerfile in WINE_WPF_DIR on first use.
 WINE_WPF_BIN="$HOME/.local/bin/wine-wpf"
+WINE_DOTNET_BIN="$HOME/.local/bin/wine-dotnet"
 WINE_WPF_DIR="$HOME/.local/share/wine-wpf"
 # webapps step: dev-webapp makes a website a launcher app (a Vivaldi --app window, as Omarchy's web
 # apps are). A work machine (--work) starts with this mail app, and the keymap's SUPER+SHIFT+E (Email,
