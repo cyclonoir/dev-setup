@@ -17,9 +17,11 @@ community_ids = [@COMMUNITY_IDS@]
 @USER_TEMPLATES@
 
 # Noctalia answers admin password prompts (installing software, changing network connections) in
-# its own style, replacing hyprpolkitagent's plain Qt dialog.
+# its own style, replacing hyprpolkitagent's plain Qt dialog. Shell text is in Inter (the fonts step
+# installs it) instead of fontconfig's default sans-serif.
 [shell]
 polkit_agent = true
+font_family = "Inter"
 
 # Weather and sunrise/sunset times follow your location, found from your IP address (on a VPN, the
 # VPN's exit address).
@@ -29,6 +31,10 @@ auto_locate = true
 # Weather in imperial units (Fahrenheit).
 [weather]
 unit = "imperial"
+
+# Shell text 1.35 times Noctalia's default size; icons and spacing keep theirs.
+[accessibility]
+font_scale = 1.35
 
 # The screen locks after 10 idle minutes and turns off after 11. After 15, the laptop suspends if it
 # is on battery. Each behavior sets every key, because Noctalia doesn't fill a missing key from its

@@ -32,6 +32,7 @@ section "Fonts"
 for family in "${NERD_FONTS[@]}"; do
   check fail "font installed: $family" font_installed "$family"
 done
+check fail "font installed: Inter (Noctalia's shell font)" font_installed Inter
 check fail "monospace resolves to JetBrainsMono Nerd Font" bash -c 'fc-match monospace | grep -qF "JetBrainsMono Nerd Font"'
 
 section "Hyprland + Noctalia"

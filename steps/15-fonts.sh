@@ -2,12 +2,12 @@
 # Step: Nerd Fonts for icons in TUIs (Neovim, btop, eza, prompts). Ubuntu doesn't package them, so they
 # come from the nerd-fonts GitHub releases into ~/.local/share/fonts. A fontconfig rule makes
 # JetBrainsMono Nerd Font the default "monospace" (foot's default font), with Symbols Nerd Font as an
-# icon fallback for apps that use other fonts.
+# icon fallback for apps that use other fonts. Inter, from Ubuntu's archive, is Noctalia's shell font.
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"
 
-apt_install fontconfig xz-utils
+apt_install fontconfig xz-utils fonts-inter
 
 fonts_added=0
 for archive in "${!NERD_FONTS[@]}"; do
