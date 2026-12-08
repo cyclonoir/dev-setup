@@ -135,6 +135,12 @@ if grep -qsE "$FPRINT_PAM_PATTERN" /etc/pam.d/sudo; then
   check warn "a finger is enrolled for $DEV_USER" bash -c "fprintd-list '$DEV_USER' 2>/dev/null | grep -qE '$FPRINT_ENROLLED_PATTERN'"
 fi
 
+if ! is_local_account; then
+  section "Kerberos (AD account)"
+  check fail "SSSD renews Kerberos tickets: $SSSD_KERBEROS_CONF" test -f "$SSSD_KERBEROS_CONF"
+  check warn "Kerberos ticket valid (else run kinit)" klist -s
+fi
+
 if [[ "$WORK_MACHINE" == 1 ]]; then
   section "IT baseline (managed by IT)"
   check_it_baseline

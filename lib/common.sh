@@ -26,7 +26,7 @@ PKGS_BASE=(build-essential git git-lfs git-delta lazygit libicu78 python3-venv c
 # atuin and vivid come from mise. Ubuntu's atuin uses `bind -k`, which fish 4 removed, and its vivid
 # lacks the ansi theme.
 PKGS_SHELL=(fish starship zoxide eza bat fzf 7zip)
-PKGS_SHELL_AD=(sssd-tools)
+PKGS_AD=(sssd-tools)
 PKGS_HYPRLAND=(hyprland xdg-desktop-portal-hyprland wl-clipboard brightnessctl "$TERMINAL_PKG")
 # polkit takes one agent per session, and this one would take the prompts from Noctalia's.
 POLKIT_AGENT_REPLACED_PKG="hyprpolkitagent"
@@ -118,6 +118,9 @@ GREETER_CONF="/var/lib/noctalia-greeter/greeter.toml"
 GREETD_PAM="/etc/pam.d/greetd"
 DISPLAY_MANAGER_LINK="/etc/systemd/system/display-manager.service"
 DEFAULT_DM_FILE="/etc/X11/default-display-manager"
+# A drop-in, so sssd.conf stays as the domain join wrote it.
+SSSD_CONF="/etc/sssd/sssd.conf"
+SSSD_KERBEROS_CONF="/etc/sssd/conf.d/10-dev-setup-kerberos.conf"
 
 DEV_SETUP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FILES_DIR="$DEV_SETUP_ROOT/files"

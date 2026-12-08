@@ -22,7 +22,7 @@ elif is_local_account; then
   notice "Log out and back in to use fish as your login shell."
 else
   # An AD account isn't in /etc/passwd, so chsh can't change its shell.
-  apt_install "${PKGS_SHELL_AD[@]}"
+  apt_install "${PKGS_AD[@]}"
   # user-add replaces the account's whole override (home, uid and so on), so only add one where there
   # is none.
   read_prefix sudo
