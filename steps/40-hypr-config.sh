@@ -1,7 +1,4 @@
 #!/usr/bin/env bash
-# Step: Hyprland keymap (ported from Omarchy) and Noctalia wiring. dev-setup.conf owns the whole keymap;
-# hyprland.conf is created from Hyprland's default without its keybinds and only gets one `source =`
-# line, so personal edits there are never overwritten (verify.sh warns if it has bind lines of its own).
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"
@@ -20,14 +17,13 @@ fi
 install_template "$FILES_DIR/hypr/dev-setup.conf" "$HYPR_MANAGED_CONF" 0644 "" \
   "HOME=$HOME" "TERMINAL=$TERMINAL_PKG" "MAIL_APP_URL=$MAIL_APP_URL"
 ensure_line "$main_conf" "source = $HYPR_MANAGED_CONF"
-hypr_changed=$CHANGED   # the keymap or its source line changed (helpers below don't need a reload)
+hypr_changed=$CHANGED   # before the helpers, which need no reload
 
 for helper in "${HYPR_HELPERS[@]}"; do
   install_file "$FILES_DIR/bin/$helper" "$HOME/.local/bin/$helper" 0755
 done
 
-# The power button opens Noctalia's session menu (bound above) instead of logind powering off.
-# Not applied live: restarting logind would end every session, so it takes effect on the next reboot.
+# Not applied live, because restarting logind would end every session.
 before=$CHANGED
 install_file "$FILES_DIR/logind/10-dev-setup-power-key.conf" "$LOGIND_POWER_KEY_CONF" 0644 sudo
 if ((CHANGED > before)); then

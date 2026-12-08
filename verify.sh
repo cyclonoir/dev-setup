@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
-# Check the machine against the setup guide's checklist. Read-only.
-# Exit code is non-zero if any required check fails; "!!" items are warnings.
-# Usage: ./verify.sh [--work]   (--work adds Edge, wine-wpf, the Outlook web app and IT's work-machine
-# baseline checks)
 
 # shellcheck source=lib/common.sh
 source "$(dirname "$0")/lib/common.sh"
 
 section() { printf '\n\033[1m%s\033[0m\n' "$*"; }
-not() { ! "$@"; }   # for checks that pass when a command fails
+not() { ! "$@"; }
 
-WORK_MACHINE=0   # only --work sets it, as in install.sh
+WORK_MACHINE=0
 case "${1:-}" in
   --work) WORK_MACHINE=1 ;;
   "") ;;
@@ -61,7 +57,6 @@ check fail "$POLKIT_AGENT_REPLACED_PKG removed (it would answer admin prompts in
 for f in "$FOOT_CONF" "$BTOP_CONF" "$(tmux_conf_file)"; do
   check fail "config exists for its template: $f" test -f "$f"
 done
-# Written by Noctalia when it applies the templates (at its first start), not by install.sh.
 later="(Noctalia writes this when it runs)"
 check fail "wallpapers in $WALLPAPER_DIR" test -n "$(find "$WALLPAPER_DIR" -maxdepth 1 -type f -print -quit 2>/dev/null)"
 check warn "foot.ini includes the theme $later" grep -q 'include.*noctalia' "$FOOT_CONF"
@@ -132,8 +127,7 @@ check fail "greetd PAM unlocks the keyring at login" grep -qE "$KEYRING_AUTH_PAT
 check fail "greetd PAM starts the keyring" grep -qE "$KEYRING_SESSION_PATTERN" "$GREETD_PAM"
 check warn "greetd is the active login screen (switch with --switch-dm)" test "$(active_display_manager)" = greetd.service
 
-# Only on machines where the fingerprint step ran, i.e. sudo has the pam_fprintd line it adds.
-# (Not "libpam-fprintd is installed": stock Ubuntu desktop pulls that package in on its own.)
+# Not "libpam-fprintd is installed", because stock Ubuntu desktop pulls that package in on its own.
 if grep -qsE "$FPRINT_PAM_PATTERN" /etc/pam.d/sudo; then
   section "Fingerprint"
   check warn "admin prompts (polkit) accept fingerprints" grep -qsE "$FPRINT_PAM_PATTERN" /etc/pam.d/polkit-1

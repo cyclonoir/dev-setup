@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by ~/dev-setup. Screen zoom around the cursor: `dev-hypr-zoom in` adds 1x, `dev-hypr-zoom reset`.
+# Managed by ~/dev-setup.
 set -euo pipefail
 
 case "${1:-}" in

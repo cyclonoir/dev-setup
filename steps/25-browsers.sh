@@ -1,17 +1,12 @@
 #!/usr/bin/env bash
-# Step: Vivaldi (main browser), plus Microsoft Edge on a work machine (--work): the keymap's work
-# browser. Each is bootstrapped from its vendor's apt repo; once installed, the vendor's package
-# maintains its own repo entry (Edge replaces ours with a repos/edge-stable entry), so repo setup is
-# skipped from then on to avoid configuring a repo twice.
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"
 
-# Add a vendor apt repo unless its package is installed or the repo is fully configured (list file
-# plus a non-empty keyring). The key is downloaded and checked before anything is written, and the
-# list file is written last, so a failed download can't leave apt pointing at a missing key.
-# Not called as an `if` condition (that would switch off set -e inside it).
-# Usage: add_vendor_repo PACKAGE KEY_URL KEYRING LIST_FILE REPO_LINE
+# Skipped once the package is installed, because it then maintains its own repo entry (Edge replaces
+# ours) and the repo must not be configured twice.
+# The list file goes last, so a failed download can't leave apt pointing at a missing key.
+# Not called as an `if` condition, which would switch off set -e inside it.
 add_vendor_repo() {
   local package=$1 key_url=$2 keyring=$3 list_file=$4 repo_line=$5
   if pkg_installed "$package"; then
@@ -29,7 +24,7 @@ add_vendor_repo() {
       die "The signing key from $key_url isn't a valid OpenPGP key; nothing was written. Re-run to retry."
     fi
   fi
-  backup_file "$keyring" sudo   # a keyring left behind without its list file
+  backup_file "$keyring" sudo
   # 0644 so apt's unprivileged _apt user can read it even under a strict umask.
   sudo_run install -D -m 0644 "$TMP_DIR/$package.gpg" "$keyring"
   install_content "$repo_line" "$list_file" 0644 sudo
@@ -46,5 +41,4 @@ else
   ok "Edge skipped: work machines only (--work)"
 fi
 
-# A newly added repo's package has no install candidate yet, so apt_install refreshes the lists.
 apt_install "${pkgs[@]}"

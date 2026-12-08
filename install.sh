@@ -1,12 +1,8 @@
 #!/usr/bin/env bash
-# Configure an Ubuntu 26.04 developer machine, work or personal. On a work machine (--work) it sits on
-# top of IT's compliance baseline, which preflight then checks (read-only).
-# Safe to re-run: every step checks before it changes anything.
 
 # shellcheck source=lib/common.sh
 source "$(dirname "$0")/lib/common.sh"
 
-# Every step in run order. Optional steps only run when named with --with (or --only).
 ALL_STEPS=(preflight base fonts hyprland browsers noctalia hypr-config webapps mise shell dotfiles theme podman wine-wpf virt greetd fingerprint umbriel)
 OPTIONAL_STEPS=(fingerprint umbriel)
 
@@ -31,8 +27,8 @@ Options:
   --skip STEP[,STEP...]   Skip these steps
   --with STEP[,STEP...]   Also run optional steps: fingerprint (fingerprint for sudo, admin
                           prompts and the lock screen), umbriel (extra login session to trial)
-  --work                  Work laptop: install Edge, wine-wpf and the Outlook web app; preflight
-                          also checks IT's baseline (read-only)
+  --work                  On the work laptop, also install Edge, wine-wpf and the Outlook web app, and
+                          check IT's baseline without changing it
   --dry-run               Print commands instead of running them
   --switch-dm             Let the greetd step replace GDM as the login screen (takes effect on reboot)
   -h, --help              Show this help
@@ -44,8 +40,7 @@ EOF
 only=()
 skip=()
 with=()
-# Only the options set these, never the environment: a stray export must not switch the login
-# screen or add Microsoft's repo. (DRY_RUN may come from the environment; it only makes runs safer.)
+# Only options set these, so a stray export can't switch the login screen or add Microsoft's repo.
 SWITCH_DM=0
 WORK_MACHINE=0
 while (($#)); do
@@ -63,7 +58,6 @@ done
 export DRY_RUN SWITCH_DM WORK_MACHINE RUN_ID
 set_notices_file   # --dry-run may have just been set
 
-# Work out which steps to run, in run order.
 steps=()
 for s in "${only[@]}" "${skip[@]}" "${with[@]}"; do
   contains "$s" "${ALL_STEPS[@]}" || die "Unknown step: $s (steps: ${ALL_STEPS[*]})"
@@ -82,15 +76,13 @@ require_not_root
 rm -f "$NOTICES_FILE"
 _log INFO "=== install.sh start: steps=${steps[*]} dry_run=$DRY_RUN switch_dm=$SWITCH_DM work_machine=$WORK_MACHINE ==="
 
-# Ask for the sudo password once and keep the timestamp fresh while steps run.
 if ! is_dry_run; then
   sudo -v || die "sudo is required."
   while true; do sudo -n true; sleep 60; kill -0 "$$" 2>/dev/null || exit; done 2>/dev/null &
   trap 'kill $! 2>/dev/null || true; rm -rf "$TMP_DIR"' EXIT
 fi
 
-# Also shown when a step fails: the next run deletes the notices file, and the finished steps have
-# nothing left to change, so they won't repeat their notices (e.g. greetd's rollback command).
+# Shown on failure too, because the next run deletes the notices and finished steps won't repeat theirs.
 show_notices() {
   if [[ -s "$NOTICES_FILE" ]]; then
     info "Follow-up needed:"

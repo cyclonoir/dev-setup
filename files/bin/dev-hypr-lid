@@ -1,12 +1,9 @@
 #!/usr/bin/env bash
-# Managed by ~/dev-setup. Turn the laptop screen off while the lid is closed and another monitor is on,
-# and back on otherwise (a config reload reapplies its monitor line). dev-setup.conf runs this on lid
-# changes and after every config load, so a reload never wakes the panel behind a closed lid. With no
-# other monitor it does nothing, and logind suspends as usual.
+# Managed by ~/dev-setup. A config reload turns the laptop screen back on, since it reapplies its monitor line.
 set -euo pipefail
 
 lid=(/proc/acpi/button/lid/*/state)
-[[ -r "${lid[0]}" ]] || exit 0   # no lid switch: not a laptop
+[[ -r "${lid[0]}" ]] || exit 0
 
 monitors=$(hyprctl monitors all -j)
 laptop_on=$(jq '.[] | select(.name == "eDP-1") | .disabled | not' <<<"$monitors")

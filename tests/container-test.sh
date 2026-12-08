@@ -1,15 +1,7 @@
 #!/usr/bin/env bash
-# Run the package-level steps for real in a throwaway Ubuntu 26.04 container, twice. The first run
-# catches wrong package names and broken repo setup; the second must change nothing (any logged
-# change other than apt-get update fails the test). The desktop session, greetd switching and KVM
-# can't be tested this way; use a VM or the laptop for those.
-#
-# Usage: tests/container-test.sh [steps]   (default: base,fonts,hyprland,browsers,noctalia,theme,webapps,mise,shell,podman,wine-wpf,virt)
-#        WORK_FLAG= tests/container-test.sh [steps]   (personal path: no --work, so no Edge or wine-wpf)
-# The dotfiles step isn't in the default list: its first run asks for the age passphrase.
-# By default it passes --work to test the work-machine path (Edge); the IT checks just warn here.
-# Needs Docker or Podman; run with sudo if your user can't reach the Docker socket.
-# Console output and the container's install.log are saved under tests/logs/.
+# Runs steps twice in a throwaway Ubuntu 26.04 container with --work; the second run must change nothing.
+# Usage: [WORK_FLAG=] tests/container-test.sh [STEP,...]   (WORK_FLAG= drops --work)
+# The default steps leave out dotfiles, whose first run asks for the age passphrase.
 
 set -euo pipefail
 
@@ -24,18 +16,17 @@ log_dir="$repo/tests/logs"
 owner="${SUDO_UID:-$(id -u)}:${SUDO_GID:-$(id -g)}"
 mkdir -p "$log_dir"
 
-# A throwaway account inside the container. The dot mimics AD-style names like first.last; the
-# scripts themselves always use whoever runs them.
+# The dot mimics AD-style names like first.last.
 test_user="test.user"
 
 inner="$log_dir/inner-$stamp.sh"
 cat >"$inner" <<EOF
 set -uo pipefail
-# Only sudo: curl is deliberately left out, as on a stock Ubuntu desktop, so preflight must cope.
+# Only sudo. curl stays out, as on a stock Ubuntu desktop, so preflight must cope.
 apt-get update -qq
 DEBIAN_FRONTEND=noninteractive apt-get install -y -qq sudo >/dev/null
 useradd -m -s /bin/bash $test_user
-# Mimic an AD-only machine: no subuid/subgid files at all, so the podman step must create them.
+# No subuid/subgid files at all, as on an AD-only machine, so the podman step must create them.
 rm -f /etc/subuid /etc/subgid
 echo '$test_user ALL=(ALL) NOPASSWD:ALL' >/etc/sudoers.d/container-test
 

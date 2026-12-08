@@ -1,18 +1,11 @@
 #!/usr/bin/env bash
-# Step (optional, run with --with fingerprint): fingerprint authentication for sudo and admin (polkit)
-# prompts. Noctalia's lock screen reads the sensor itself over D-Bus, so pam_fprintd must stay out of
-# the shared login stack (common-auth): there the two fight over the sensor and password entry at the
-# greeter stalls. Ubuntu's fprintd pam-auth-update profile is "Default: no", so common-auth only has
-# it if someone enabled it; this step removes it if so. The login screen stays password-only, which
-# also unlocks the keyring and, for AD accounts, fetches a Kerberos ticket.
-#
-# Editing /etc/pam.d/sudo (a conffile) means a future sudo update that changes that file needs
-# manual review; unattended-upgrades holds such packages back.
+# Noctalia's lock screen reads the sensor itself, so pam_fprintd must stay out of common-auth, where
+# the two fight over the sensor and password entry at the greeter stalls. The login screen stays
+# password-only, which also unlocks the keyring and, for AD accounts, fetches a Kerberos ticket.
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"
 
-# --- A supported reader, checked before the PAM module is installed ---
 apt_install "${PKGS_FPRINTD[@]}"
 devices=""
 if ! is_dry_run; then
@@ -24,7 +17,6 @@ if ! is_dry_run; then
 fi
 apt_install "${PKGS_FPRINTD_PAM[@]}"
 
-# --- Keep pam_fprintd out of the shared login stack ---
 if grep -qsE "$FPRINT_PAM_PATTERN" /etc/pam.d/common-auth; then
   info "Removing fingerprint from the shared login stack (it conflicts with Noctalia's lock screen)"
   for f in /etc/pam.d/common-{auth,account,password,session,session-noninteractive}; do
@@ -39,10 +31,8 @@ else
   ok "fingerprint kept out of the shared login stack (common-auth)"
 fi
 
-# --- Fingerprint for sudo and admin prompts ---
-# FPRINT_PAM_LINE goes before each service's "@include common-auth", so a finger (or, after the
-# timeout, the usual password) authenticates. Not every release ships a sudo-i service.
-before=$CHANGED   # pam_insert only warns if a file has no anchor line
+before=$CHANGED
+# Not every release ships a sudo-i service.
 for service in sudo sudo-i polkit-1; do
   if [[ -f /etc/pam.d/$service || -f /usr/lib/pam.d/$service ]]; then
     pam_insert "/etc/pam.d/$service" "$FPRINT_PAM_PATTERN" before '@include common-auth' "$FPRINT_PAM_LINE"
@@ -51,7 +41,6 @@ for service in sudo sudo-i polkit-1; do
   fi
 done
 
-# --- Enrollment (interactive, so only a reminder) ---
 if ! is_dry_run && ! grep -qE "$FPRINT_ENROLLED_PATTERN" <<<"$devices"; then
   notice "Enroll a finger: run fprintd-enroll and touch the sensor until it reports done, then test with fprintd-verify."
 fi

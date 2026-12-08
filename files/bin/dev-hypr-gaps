@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by ~/dev-setup. Toggle window gaps and borders off; toggling back reloads the config values.
+# Managed by ~/dev-setup.
 set -euo pipefail
 
 state="${XDG_RUNTIME_DIR:-/tmp}/dev-hypr-gaps-off"

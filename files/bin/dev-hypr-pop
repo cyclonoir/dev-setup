@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Managed by ~/dev-setup. Pop the active window out (float, center, pin), or put it back in the tiling.
+# Managed by ~/dev-setup.
 set -euo pipefail
 
 win=$(hyprctl activewindow -j)

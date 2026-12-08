@@ -1,15 +1,11 @@
 #!/usr/bin/env bash
-# Make a website a launcher app, as Omarchy's web apps do: Vivaldi opens it in a window of its own
-# (no tabs or address bar), shown with the app's icon in Noctalia's launcher and window switcher.
+# Managed by ~/dev-setup.
+# Makes a website a launcher app that Vivaldi opens in a window of its own.
 #
 #   dev-webapp add NAME URL ICON_URL   add, or replace, a web app; ICON_URL is a PNG (https:// or
-#                                      file://), e.g. from https://dashboardicons.com
+#                                      file://), for example from https://dashboardicons.com
 #   dev-webapp remove NAME
 #   dev-webapp list
-#
-# Each app is ~/.local/share/applications/webapp-SLUG.desktop and ~/.local/share/icons/webapp-SLUG.png,
-# SLUG being NAME in lowercase with other characters turned into "-". It runs in Vivaldi's Default
-# profile, so it shares the browser's sign-ins, cookies and extensions. Installed by ~/dev-setup.
 set -euo pipefail
 
 BROWSER=vivaldi-stable
@@ -27,9 +23,8 @@ slug() {
   printf '%s\n' "$s"
 }
 
-# The Wayland app_id Vivaldi gives an --app window: vivaldi-HOST_PATH-Default, with each "/" turned
-# into "_" and no query or fragment. StartupWMClass carries it, so Noctalia can match the window to
-# its launcher entry. https://outlook.office.com/mail/ -> vivaldi-outlook.office.com__mail_-Default
+# The app_id Vivaldi gives an --app window, which Noctalia matches to the entry's StartupWMClass.
+# https://outlook.office.com/mail/ gives vivaldi-outlook.office.com__mail_-Default.
 window_class() {
   local rest=${1#*://} host path name
   host=${rest%%[/?#]*}
@@ -45,14 +40,13 @@ add() {
   (($# == 3)) || usage
   local name=$1 url=$2 icon_url=$3 id class
   [[ "$url" == *://* ]] || url="https://$url"
-  # A desktop entry's Exec line would need another layer of escaping for these; real URLs carry
-  # them percent-encoded.
+  # The Exec line would need another layer of escaping for these; real URLs percent-encode them.
   [[ "$url" != *[[:space:]\"\`\$\\]* ]] || die "URL has a space, quote, \$ or backslash: percent-encode it"
   id="webapp-$(slug "$name")"
   class=$(window_class "$url")
 
   mkdir -p "$apps_dir" "$icons_dir"
-  # Global, not local: the EXIT trap still reads it after add returns.
+  # Global, not local, because the EXIT trap still reads it after add returns.
   tmp=$(mktemp "$icons_dir/.$id.XXXXXX")
   trap 'rm -f "$tmp"' EXIT
   curl -fsSL -o "$tmp" "$icon_url" || die "couldn't download the icon: $icon_url"
@@ -60,7 +54,7 @@ add() {
   chmod 0644 "$tmp"
   mv -f "$tmp" "$icons_dir/$id.png"
 
-  # Written last, and renamed into place, so the launcher never sees an entry without its icon.
+  # Written last, so the launcher never sees an entry without its icon.
   # Exec doubles "%", which desktop entries reserve for field codes.
   tmp=$(mktemp "$apps_dir/.$id.XXXXXX")
   cat >"$tmp" <<EOF

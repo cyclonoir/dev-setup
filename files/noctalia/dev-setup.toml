@@ -1,14 +1,10 @@
-# Managed by ~/dev-setup (steps/45-theme.sh). Re-running the step overwrites this file; change the
-# palette or templates in lib/common.sh, or override them in config.toml (it loads after this file).
-# Choices made in Noctalia's Settings window are saved to ~/.local/state/noctalia/settings.toml,
-# which overrides both.
+# Managed by ~/dev-setup. Override it in config.toml, which loads after this file.
+# Noctalia's Settings window saves to ~/.local/state/noctalia/settings.toml, which overrides both.
 
 [theme]
 source = "community"
 community_palette = "@PALETTE@"
 
-# Noctalia renders the palette into these apps' configs whenever it changes, and adds the include
-# line each app needs on its first render.
 [theme.templates]
 enable_builtin_templates = true
 builtin_ids = [@BUILTIN_IDS@]
@@ -16,29 +12,21 @@ enable_community_templates = true
 community_ids = [@COMMUNITY_IDS@]
 @USER_TEMPLATES@
 
-# Noctalia answers admin password prompts (installing software, changing network connections) in
-# its own style, replacing hyprpolkitagent's plain Qt dialog. Shell text is in Inter (the fonts step
-# installs it) instead of fontconfig's default sans-serif.
 [shell]
 polkit_agent = true
 font_family = "Inter"
 
-# Weather and sunrise/sunset times follow your location, found from your IP address (on a VPN, the
-# VPN's exit address).
 [location]
 auto_locate = true
 
-# Weather in imperial units (Fahrenheit).
 [weather]
 unit = "imperial"
 
-# Shell text 1.35 times Noctalia's default size; icons and spacing keep theirs.
 [accessibility]
 font_scale = 1.35
 
-# The screen locks after 10 idle minutes and turns off after 11. After 15, the laptop suspends if it
-# is on battery. Each behavior sets every key, because Noctalia doesn't fill a missing key from its
-# defaults: a behavior that sets only enabled gets no action and a zero timeout, which turns it off.
+# Each behavior sets every key, because Noctalia doesn't fill a missing key from its defaults, and a
+# zero timeout turns the behavior off.
 [idle]
 behavior_order = ["lock", "screen-off", "suspend-on-battery"]
 
@@ -52,16 +40,12 @@ action = "screen_off"
 enabled = true
 timeout = 660
 
-# The command asks UPower whether the laptop is on battery. On AC, or if the query fails, the laptop
-# stays awake. Unplugging it afterwards doesn't suspend it. The query runs again only after you use
-# the laptop and then leave it idle for another 15 minutes.
 [idle.behavior.suspend-on-battery]
 action = "custom"
 command = "busctl get-property org.freedesktop.UPower /org/freedesktop/UPower org.freedesktop.UPower OnBattery | grep -qx 'b true' && systemctl suspend"
 enabled = true
 timeout = 900
 
-# Wallpapers: a random one from this folder every so often (downloaded by the theme step).
 [wallpaper]
 directory = "@WALLPAPER_DIR@"
 
@@ -70,9 +54,7 @@ enabled = true
 interval_seconds = @WALLPAPER_INTERVAL@
 order = "random"
 
-# Records the palette and mode for Neovim, which switches to the matching colorscheme
-# (~/.config/nvim/lua/plugins/noctalia-theme.lua). A hook with the same name in config.toml
-# replaces these, so add this command there too.
+# A hook with the same name in config.toml replaces these, so add this command there too.
 [hooks]
 started = "@THEME_HELPER@"
 colors_changed = "@THEME_HELPER@"

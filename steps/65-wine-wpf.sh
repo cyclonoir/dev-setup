@@ -1,8 +1,4 @@
 #!/usr/bin/env bash
-# Step: on a work machine (--work), wine-wpf: runs a Windows WPF (.NET) app under Wine in rootless
-# Podman. wine-dotnet runs the Windows dotnet CLI in the same image, for tests that need Windows. A
-# launcher's first run builds the image, so this step doesn't. The Hyprland rule that floats Wine's
-# popup dialogs lives in the managed Hyprland config (hypr-config step).
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"

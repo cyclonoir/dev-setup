@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# Managed by ~/dev-setup. Print the directory of the shell in the active window, so SUPER+RETURN opens the new
-# terminal where you were (as Omarchy does). Prints $HOME when the active window isn't a terminal running a shell.
+# Managed by ~/dev-setup.
 set -euo pipefail
 
 active_shell_cwd() {

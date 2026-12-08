@@ -1,6 +1,4 @@
-# Wine for running WPF (.NET) apps on Linux: Wine and a ready Wine prefix, not the app. The wine-wpf
-# launcher bind-mounts the app's folder and builds this image on first use. wine-dotnet's xvfb-run
-# needs xauth.
+# Managed by ~/dev-setup. wine-dotnet's xvfb-run needs xauth.
 FROM debian:trixie
 
 RUN dpkg --add-architecture i386 \
@@ -17,20 +15,17 @@ RUN dpkg --add-architecture i386 \
 	&& chmod +x /usr/local/bin/winetricks \
 	&& rm -rf /var/lib/apt/lists/*
 
-# Wine reports the Windows identity as <hostname>\<user name>, so the user is named after you.
-# wine-wpf and wine-dotnet map your host uid onto this uid 1000.
+# Wine reports the Windows identity as <hostname>\<user name>. The launchers map your uid onto 1000.
 ARG USER_NAME
 RUN useradd -m -u 1000 -s /bin/bash "$USER_NAME"
 USER $USER_NAME
 WORKDIR /home/$USER_NAME
 ENV WINEPREFIX=/home/$USER_NAME/.wine WINEARCH=win64 WINEDEBUG=-all
 
-# ~/Documents exists before the prefix is made, so Wine links My Documents to it and wine-wpf can
-# mount a host folder there. WPF FailFasts on its first dialog without corefonts and tahoma, and
-# renders in software only (no GPU in the container). The prefix reports Windows 11, version
-# 10.0.22000. A -windows10.0.22000 target framework marks the assembly as supported from that
-# version on. On Wine's default Windows 10, a test framework that checks this mark skips every test
-# in the assembly.
+# ~/Documents exists before the prefix, so Wine links My Documents to it and wine-wpf can mount a
+# host folder there. WPF FailFasts on its first dialog without corefonts and tahoma, and the container
+# has no GPU. On Wine's default Windows 10, a test framework skips every test in an assembly that
+# targets -windows10.0.22000.
 RUN mkdir -p Documents \
 	&& wineboot --init \
 	&& winetricks -q corefonts tahoma \
@@ -38,12 +33,8 @@ RUN mkdir -p Documents \
 	&& winecfg -v win11 \
 	&& wineserver -w
 
-# The Windows .NET SDK is for wine-dotnet. Windows ships ICU as icu.dll and Wine doesn't, so .NET
-# would fall back to Wine's NLS string functions, whose culture-aware comparisons differ from ICU's.
-# DOTNET_SYSTEM_GLOBALIZATION_APPLOCALICU makes .NET load the ICU DLLs that the RUN below copies from
-# NuGet into system32. Its value is their version.
-# DOTNET_NOLOGO stops the first-run banner. Each run starts a fresh container, so the banner would
-# print every time.
+# Wine has no icu.dll, so .NET would fall back to Wine's NLS functions, whose culture-aware
+# comparisons differ from ICU's. APPLOCALICU loads the ICU DLLs copied below; its value is their version.
 ENV DOTNET_SYSTEM_GLOBALIZATION_APPLOCALICU=72.1.0.3 DOTNET_NOLOGO=1
 RUN mkdir -p ".wine/drive_c/Program Files/dotnet" \
 	&& curl -fsSL https://aka.ms/dotnet/10.0/dotnet-sdk-win-x64.zip -o /tmp/dotnet-sdk.zip \

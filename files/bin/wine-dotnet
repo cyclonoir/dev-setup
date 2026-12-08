@@ -1,16 +1,12 @@
 #!/usr/bin/env bash
-# Run the Windows dotnet CLI under Wine in rootless Podman, as you, headless. This launcher is for
-# tests built here for a -windows target framework, which run only on Windows' runtimes. Build them
-# natively first. dev-setup's wine-wpf step installs this launcher. It uses wine-wpf's image and
-# builds the image on first use, which takes several minutes.
+# Managed by ~/dev-setup. Runs the Windows dotnet CLI under Wine in rootless Podman, headless, for
+# tests built natively for a -windows target framework. The first run builds wine-wpf's image, which
+# takes several minutes.
+# The current folder is mounted at the same path, and Wine maps / to Z:\, so absolute paths work.
 #
 #   wine-dotnet ARG...      for example: wine-dotnet test path/to/Tests.dll --filter Name~Foo
 #
-# The launcher mounts the current folder at the same path inside the container and runs dotnet in
-# it. Paths under the folder work as arguments, and so do absolute paths compiled into the binaries,
-# because Wine maps / to Z:\.
-# WPF makes a hidden window for each thread that creates a visual. It can't create those windows
-# without a window driver, so dotnet runs on Xvfb, a virtual X display.
+# WPF can't create its hidden per-thread windows without a window driver, so dotnet runs on Xvfb.
 set -euo pipefail
 
 IMAGE_DIR="$HOME/.local/share/wine-wpf"
@@ -20,12 +16,9 @@ IMAGE=localhost/wine-wpf
 
 podman image exists "$IMAGE" || podman build -t "$IMAGE" --build-arg USER_NAME="$(id -un)" "$IMAGE_DIR"
 
-# --userns keep-id makes your uid the image's uid 1000, so files that dotnet writes here are yours.
-# tini -g as PID 1 passes Ctrl-C to every process in the container. Podman's --init passes it to
-# xvfb-run alone, which acts on it only after dotnet exits. xvfb-run as PID 1 misses Xvfb's ready
-# signal and hangs.
-# wineserver -k ends Wine's background processes before xvfb-run stops Xvfb. Otherwise they print
-# "X connection to :99 broken" after every run.
+# tini -g passes Ctrl-C to every process. Podman's --init passes it to xvfb-run alone, which acts on
+# it only after dotnet exits, and xvfb-run as PID 1 misses Xvfb's ready signal and hangs.
+# wineserver -k before Xvfb stops, or Wine prints "X connection to :99 broken" after every run.
 exec podman run --rm \
   --userns keep-id:uid=1000,gid=1000 \
   -v /etc/localtime:/etc/localtime:ro \

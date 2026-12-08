@@ -1,15 +1,7 @@
 #!/usr/bin/env bash
-# Step: greetd + Noctalia Greeter as the login screen. Configures everything, but only switches away
-# from the current display manager with --switch-dm, effective on reboot: nothing here restarts the
-# display manager (that would end the current session).
-#
-# "Which login screen starts" = where display-manager.service points (active_display_manager); a
-# `systemctl is-enabled gdm3` check can't tell, because gdm3.service is an alias of gdm.service.
-# Debian's display-manager packages also re-point that link to the one named in
+# Nothing here restarts the display manager, because that would end the current session.
+# Debian's display manager packages re-point display-manager.service to the one named in
 # /etc/X11/default-display-manager whenever they're upgraded, so a switch updates that file too.
-#
-# greetd's config isn't written here: the noctalia-greeter package points greetd at a config of its
-# own (GREETD_CONF), which already starts the greeter.
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"
@@ -17,7 +9,7 @@ source "$(dirname "$0")/../lib/common.sh"
 greetd_unit="greetd.service"
 sync_rules="/etc/polkit-1/rules.d/49-noctalia-greeter-passwordless-sync.rules"
 
-# Installing a display manager package can take over the login screen. Remember what was active.
+# Installing a display manager package can take over the login screen.
 dm_before=$(active_display_manager)
 default_dm_before=$(cat "$DEFAULT_DM_FILE" 2>/dev/null || true)
 
@@ -35,8 +27,7 @@ if [[ "$SWITCH_DM" != 1 ]]; then
   fi
 fi
 
-# --- Greeter: pre-fill the user (AD users aren't listed) and the default session ---
-# Only ever created, never rewritten: once it exists it may hold other settings.
+# Only ever created, never rewritten, because once it exists it may hold other settings.
 read_prefix sudo
 if ! "${READ_PREFIX[@]}" test -e "$GREETER_CONF"; then
   install_template "$FILES_DIR/noctalia-greeter/greeter.toml" "$GREETER_CONF" 0644 sudo \
@@ -48,7 +39,6 @@ else
   notice "Add to $GREETER_CONF: [user] default = \"$DEV_USER\" and [session] default = \"$GREETER_SESSION\""
 fi
 
-# --- PAM: SSSD logins and gnome-keyring unlock ---
 if [[ -f "$GREETD_PAM" ]]; then
   # Debian's greetd file has "@include login", which pulls in the common-* stack.
   for inc in common-auth common-account common-session; do
@@ -64,7 +54,6 @@ else
   warn "$GREETD_PAM not found; check the greetd package."
 fi
 
-# --- Share Noctalia's look with the greeter without an admin prompt each time ---
 read_prefix sudo
 if "${READ_PREFIX[@]}" grep -qsF -- "$DEV_USER" "$sync_rules"; then
   ok "passwordless greeter sync enabled for $DEV_USER"
@@ -72,7 +61,6 @@ else
   sudo_run noctalia-greeter passwordless-sync enable "$DEV_USER"
 fi
 
-# --- Switch display managers (opt-in) ---
 if [[ "$SWITCH_DM" == 1 ]]; then
   if [[ "$dm_now" == "$greetd_unit" ]]; then
     ok "greetd is already the login screen"
@@ -82,16 +70,13 @@ if [[ "$SWITCH_DM" == 1 ]]; then
     if [[ -n "$default_dm_before" ]]; then
       rollback+=" && echo $default_dm_before | sudo tee $DEFAULT_DM_FILE"
     fi
-    # --force replaces the display-manager.service link in one go, before anything is turned off,
-    # so a failure here never leaves the machine without a login screen.
+    # --force replaces the link in one go, so a failure never leaves the machine without a login screen.
     sudo_run systemctl enable --force "$greetd_unit"
     notice "Reboot to switch to Noctalia Greeter. Rollback: Ctrl+Alt+F3, log in, then: $rollback && sudo reboot"
     notice "With Noctalia Greeter as the login screen, a GNOME session can't lock its screen (GNOME's lock needs GDM). The greeter lists GNOME as \"Ubuntu\"."
   fi
-  # Also when greetd is already active (an earlier switch stopped before this, or greetd was enabled
-  # by hand): otherwise the next gdm3 upgrade switches back. Debian's greetd package installs it in
-  # /usr/sbin (its postinst only compares the basename). debconf goes first, so if it fails the file
-  # still differs and the next run retries both.
+  # Also when greetd is already active, or the next gdm3 upgrade switches back. debconf goes first, so
+  # if it fails the file still differs and the next run retries both.
   if [[ "$(cat "$DEFAULT_DM_FILE" 2>/dev/null || true)" != /usr/sbin/greetd ]]; then
     run sh -c "echo 'greetd shared/default-x-display-manager select greetd' | sudo debconf-set-selections"
   fi

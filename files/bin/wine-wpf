@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Run a Windows WPF (.NET) app under Wine in rootless Podman, as you, on the host's network.
-# Installed by dev-setup's wine-wpf step. Builds its image from IMAGE_DIR on first use (minutes).
+# Managed by ~/dev-setup. Runs a Windows WPF (.NET) app under Wine in rootless Podman, as you, on
+# the host's network. The first run builds the image, which takes minutes.
 #
 #   wine-wpf [--domain NAME] [--documents DIR] EXE [ARG...]
 #
@@ -10,8 +10,8 @@
 #                NAME\<you> as the Windows identity (default: this machine's hostname)
 #   --documents  host folder used as the app's My Documents, kept between runs (default: none)
 #
-# Uses Wine's Wayland driver (no DISPLAY): through Xwayland, the transparent margins of WPF's
-# AllowsTransparency windows render black.
+# Uses Wine's Wayland driver. Through Xwayland, the transparent margins of WPF's AllowsTransparency
+# windows render black.
 set -euo pipefail
 
 IMAGE_DIR="$HOME/.local/share/wine-wpf"
@@ -38,7 +38,7 @@ shift
 
 podman image exists "$IMAGE" || podman build -t "$IMAGE" --build-arg USER_NAME="$USER_NAME" "$IMAGE_DIR"
 
-# --userns keep-id: your uid is the image's uid 1000, so files the app writes to DIR are yours.
+# --userns keep-id maps your uid to the image's uid 1000, so files the app writes to DIR are yours.
 mounts=(-v "$(dirname "$exe"):/app:ro")
 if [[ -n "$documents" ]]; then
   mkdir -p "$documents"

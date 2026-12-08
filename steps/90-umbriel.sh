@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# Step (optional, run with --with umbriel): Umbriel as an extra login session to trial. Hyprland stays.
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"
