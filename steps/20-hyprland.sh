@@ -8,8 +8,6 @@ apt_install "${PKGS_HYPRLAND[@]}"
 GUIUTILS_DIR="$TMP_DIR/guiutils"
 GUIUTILS_SRC="$GUIUTILS_DIR/src"
 
-installed_pkgs() { dpkg-query -W -f='${db:Status-Status} ${Package}\n' | awk '$1 == "installed" { print $2 }' | LC_ALL=C sort; }
-
 fetch_guiutils_source() {
   local f changelog
   mkdir -p "$GUIUTILS_DIR"
@@ -43,11 +41,7 @@ else
   sudo_run env DEBIAN_FRONTEND=noninteractive apt-get build-dep -y "$GUIUTILS_SRC"
   built=1
   (cd "$GUIUTILS_SRC" && run dpkg-buildpackage -b -us -uc -j"$(nproc)") || built=0
-  mapfile -t added < <(LC_ALL=C comm -13 <(printf '%s\n' "$before") <(installed_pkgs))
-  if ((${#added[@]})); then
-    info "removing the build dependencies: ${added[*]}"
-    sudo_run env DEBIAN_FRONTEND=noninteractive apt-get purge -y "${added[@]}"
-  fi
+  purge_pkgs_added_since "$before"
   ((built)) || die "Building $GUIUTILS_PKG failed (see above). Hyprland works without it; it only warns at startup."
   # Not hyprland-qtutils, an empty package for upgrades from it, which the build also makes.
   sudo_run env DEBIAN_FRONTEND=noninteractive apt-get install -y \

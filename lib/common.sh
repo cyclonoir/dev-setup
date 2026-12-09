@@ -254,6 +254,18 @@ font_installed() { fc-list : family 2>/dev/null | grep -F "$1" >/dev/null; }
 
 pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep 'install ok installed' >/dev/null; }
 
+installed_pkgs() { dpkg-query -W -f='${db:Status-Status} ${Package}\n' | awk '$1 == "installed" { print $2 }' | LC_ALL=C sort; }
+
+# Purges the packages installed since $1, an installed_pkgs snapshot taken before a build's dependencies.
+purge_pkgs_added_since() {
+  local added
+  mapfile -t added < <(LC_ALL=C comm -13 <(printf '%s\n' "$1") <(installed_pkgs))
+  if ((${#added[@]})); then
+    info "removing the build dependencies: ${added[*]}"
+    sudo_run env DEBIAN_FRONTEND=noninteractive apt-get purge -y "${added[@]}"
+  fi
+}
+
 pkg_has_candidate() {
   local candidate
   candidate=$(apt-cache policy "$1" 2>/dev/null | awk '/Candidate:/ { print $2; exit }')
