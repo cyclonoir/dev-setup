@@ -1,0 +1,19 @@
+# These are Omarchy's settings for hyprland-preview-share-picker that differ from its defaults.
+stylesheets: ["style.css"]
+default_page: outputs
+# Both are multiples of 6, so at 1.33 scale the centered window's edges land on whole pixels.
+window:
+  width: 1008
+  height: 504
+image:
+  resize_size: 500
+windows:
+  max_per_row: 999
+  clicks: 1
+outputs:
+  clicks: 1
+# Omarchy's format gives global coordinates. The picker's default, %X,%Y,%W,%H, is relative to the output.
+region:
+  command: slurp -f '%o@%x,%y,%w,%h'
+# This hides the "Allow a restore token" checkbox. Without --allow-token, apps ask on every share.
+hide_token_restore: true

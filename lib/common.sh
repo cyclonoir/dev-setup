@@ -42,6 +42,17 @@ declare -A GUIUTILS_SOURCES=(
   [hyprland-guiutils_0.2.2.orig.tar.gz]=1f2d7ea957061137bdb3c2831ff48fe4877a1ecadfc5e6c5647a20722034080d
   [hyprland-guiutils_0.2.2-1build1.debian.tar.xz]=d26f5fb600947b88ac31bd91d20cab8958bda004b7dcfd85812ee465a25cc49d
 )
+# hyprland-preview-share-picker is Omarchy's screen-share picker, which previews each window and monitor.
+# Ubuntu doesn't package it, so the share-picker step builds this release. The step installs the runtime
+# packages before the build, so purging the build dependencies leaves them. The picker runs slurp to
+# select a region.
+SHARE_PICKER_REPO="https://github.com/WhySoBad/hyprland-preview-share-picker.git"
+SHARE_PICKER_VERSION="0.3.1"
+SHARE_PICKER_COMMIT="07602efe7a65dcef5399e22c162edf9fc331c46d"
+SHARE_PICKER_BIN="$HOME/.local/bin/hyprland-preview-share-picker"
+SHARE_PICKER_CONF_DIR="$HOME/.config/hyprland-preview-share-picker"
+PKGS_SHARE_PICKER=(libgtk-4-1 libgtk4-layer-shell0 slurp)
+SHARE_PICKER_BUILD_DEPS=(cargo pkgconf libgtk-4-dev libgtk4-layer-shell-dev)
 PKGS_BROWSERS=(vivaldi-stable)
 PKGS_WORK_BROWSERS=(microsoft-edge-stable)
 PKGS_NOCTALIA=(noctalia)
@@ -101,6 +112,8 @@ HYPR_HELPERS=(dev-hypr-keybinds dev-hypr-pop dev-hypr-gaps dev-hypr-zoom dev-hyp
 LOGIND_POWER_KEY_CONF="/etc/systemd/logind.conf.d/10-dev-setup-power-key.conf"
 HYPR_DIR="$HOME/.config/hypr"
 HYPR_MANAGED_CONF="$HYPR_DIR/dev-setup.conf"
+XDPH_CONF="$HYPR_DIR/xdph.conf"
+XDPH_SERVICE="xdg-desktop-portal-hyprland.service"
 HYPR_BIND_PATTERN='^[[:space:]]*bind[a-z]*[[:space:]]*='
 # Noctalia merges *.toml in name order with later files winning, so 00- lets the user's files override it.
 NOCTALIA_MANAGED_CONF="$HOME/.config/noctalia/00-dev-setup.toml"

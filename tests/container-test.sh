@@ -9,7 +9,7 @@ engine=${ENGINE:-$(command -v podman || command -v docker || true)}
 [[ -n "$engine" ]] || { echo "Docker or Podman is required." >&2; exit 1; }
 
 repo=$(cd "$(dirname "$0")/.." && pwd)
-steps=${1:-base,fonts,hyprland,browsers,noctalia,theme,webapps,mise,shell,podman,wine-wpf,virt}
+steps=${1:-base,fonts,hyprland,share-picker,browsers,noctalia,theme,webapps,mise,shell,podman,wine-wpf,virt}
 work_flag=${WORK_FLAG---work}
 stamp=$(date +%Y%m%d-%H%M%S)
 log_dir="$repo/tests/logs"

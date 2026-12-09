@@ -3,7 +3,7 @@
 # shellcheck source=lib/common.sh
 source "$(dirname "$0")/lib/common.sh"
 
-ALL_STEPS=(preflight base fonts hyprland browsers noctalia hypr-config webapps mise shell dotfiles theme podman wine-wpf virt greetd kerberos fingerprint umbriel)
+ALL_STEPS=(preflight base fonts hyprland share-picker browsers noctalia hypr-config webapps mise shell dotfiles theme podman wine-wpf virt greetd kerberos fingerprint umbriel)
 OPTIONAL_STEPS=(fingerprint umbriel)
 
 contains() {

@@ -14,7 +14,7 @@ case "${1:-}" in
 esac
 
 section "Packages"
-for p in "${PKGS_BASE[@]}" "${PKGS_SHELL[@]}" "${PKGS_HYPRLAND[@]}" "${PKGS_BROWSERS[@]}" "${PKGS_NOCTALIA[@]}" "${PKGS_PODMAN[@]}" "${PKGS_VIRT[@]}" "${PKGS_GREETD[@]}"; do
+for p in "${PKGS_BASE[@]}" "${PKGS_SHELL[@]}" "${PKGS_HYPRLAND[@]}" "${PKGS_SHARE_PICKER[@]}" "${PKGS_BROWSERS[@]}" "${PKGS_NOCTALIA[@]}" "${PKGS_PODMAN[@]}" "${PKGS_VIRT[@]}" "${PKGS_GREETD[@]}"; do
   check fail "installed: $p" pkg_installed "$p"
 done
 if [[ "$WORK_MACHINE" == 1 ]]; then
@@ -34,6 +34,9 @@ check fail "monospace resolves to JetBrainsMono Nerd Font" bash -c 'fc-match mon
 section "Hyprland + Noctalia"
 check warn "hyprland-guiutils installed (Hyprland's dialogs; it warns at startup without it)" pkg_installed "$GUIUTILS_PKG"
 check fail "managed config exists: $HYPR_MANAGED_CONF" test -f "$HYPR_MANAGED_CONF"
+check fail "share picker installed: $SHARE_PICKER_BIN" test -x "$SHARE_PICKER_BIN"
+check fail "share picker config exists: $SHARE_PICKER_CONF_DIR/config.yaml" test -f "$SHARE_PICKER_CONF_DIR/config.yaml"
+check fail "screen sharing uses the share picker ($XDPH_CONF)" grep -qF "custom_picker_binary = $SHARE_PICKER_BIN" "$XDPH_CONF"
 check fail "hyprland.conf sources the managed config" grep -qxF "source = $HYPR_MANAGED_CONF" "$HYPR_DIR/hyprland.conf"
 check fail "noctalia command available" have noctalia
 check fail "power button left to the desktop (logind HandlePowerKey=ignore)" grep -qx 'HandlePowerKey=ignore' "$LOGIND_POWER_KEY_CONF"

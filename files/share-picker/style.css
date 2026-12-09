@@ -1,0 +1,84 @@
+/* This is Omarchy's stylesheet for the share picker, in the colors Noctalia defines in ~/.config/gtk-4.0/. */
+@define-color foreground @window_fg_color;
+@define-color background @window_bg_color;
+@define-color accent @accent_color;
+@define-color card_bg @card_bg_color;
+@define-color text_dark @accent_fg_color;
+
+* {
+  all: unset;
+  font-family: "JetBrainsMono Nerd Font";
+  color: @foreground;
+  font-weight: bold;
+  font-size: 16px;
+}
+
+/* Omarchy uses a 4px margin and a 2px border. 3px and 1.5px are whole pixels at 1.33 scale. */
+.window {
+  background: alpha(@background, 0.95);
+  border: solid 1.5px @accent;
+  margin: 3px;
+  padding: 18px;
+}
+
+tabs {
+  padding: 0.5rem 1rem;
+}
+
+tabs > tab {
+  margin-right: 1rem;
+}
+
+.tab-label {
+  transition: all 0.2s ease;
+}
+
+tabs > tab:checked > .tab-label, tabs > tab:active > .tab-label {
+  text-decoration: underline currentColor;
+  color: @accent;
+}
+
+.page {
+  padding: 1rem;
+}
+
+.image-label {
+  font-size: 12px;
+  padding: 0.25rem;
+}
+
+flowboxchild > .card, button > .card {
+  transition: all 0.2s ease;
+  border: solid 2px @background;
+  border-radius: 5px;
+  background-color: @card_bg;
+  padding: 5px;
+}
+
+flowboxchild:hover > .card, button:hover > .card, flowboxchild:active > .card, flowboxchild:selected > .card,
+button:active > .card, button:selected > .card, button:focus > .card {
+  border-color: @accent;
+}
+
+.image {
+  border-radius: 5px;
+}
+
+.region-button {
+  padding: 0.5rem 1rem;
+  border-radius: 5px;
+  background-color: @accent;
+  transition: all 0.2s ease;
+}
+
+.region-button > label {
+  color: @text_dark;
+}
+
+.region-button:not(:disabled):hover, .region-button:not(:disabled):focus {
+  background-color: shade(@accent, 1.15);
+}
+
+.region-button:disabled {
+  background-color: alpha(@foreground, 0.5);
+}
