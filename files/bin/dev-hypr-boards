@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Managed by ~/dev-setup.
+# Picks a board from ~/.config/boards and opens it in a Vivaldi app window. Each line there is a name, then
+# the board's link. The helper skips blank lines and # comments.
+set -euo pipefail
+
+list="${XDG_CONFIG_HOME:-$HOME/.config}/boards"
+
+if ! entries=$(grep -vE '^[[:space:]]*(#|$)' "$list" 2>/dev/null); then
+  notify-send "Boards" "No boards in $list. Add a line per board: its name, then its link."
+  exit 0
+fi
+
+names=$(sed -E 's/[[:space:]]+[^[:space:]]+[[:space:]]*$//' <<<"$entries")
+choice=$(printf '%s\n' "$names" | noctalia dmenu -p "Open board") || exit 0
+[[ -n "$choice" ]] || exit 0
+
+line=$(grep -nxF -- "$choice" <<<"$names" | head -n1 | cut -d: -f1)
+[[ -n "$line" ]] || exit 0
+url=$(sed -n "${line}p" <<<"$entries" | awk '{ print $NF }')
+
+exec vivaldi-stable --app="$url"
