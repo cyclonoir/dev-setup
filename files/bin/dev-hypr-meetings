@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Managed by ~/dev-setup.
+# Picks a meeting from ~/.config/meetings and joins it. Each line there is a name, then the meeting's link.
+# The helper skips blank lines and # comments. A Zoom link opens in the Zoom app without the browser page
+# in between. Any other link opens in its default app.
+set -euo pipefail
+
+list="${XDG_CONFIG_HOME:-$HOME/.config}/meetings"
+
+if ! entries=$(grep -vE '^[[:space:]]*(#|$)' "$list" 2>/dev/null); then
+  notify-send "Meetings" "No meetings in $list. Add a line per meeting: its name, then its link."
+  exit 0
+fi
+
+names=$(sed -E 's/[[:space:]]+[^[:space:]]+[[:space:]]*$//' <<<"$entries")
+choice=$(printf '%s\n' "$names" | noctalia dmenu -p "Join meeting") || exit 0
+[[ -n "$choice" ]] || exit 0
+
+line=$(grep -nxF -- "$choice" <<<"$names" | head -n1 | cut -d: -f1)
+[[ -n "$line" ]] || exit 0
+url=$(sed -n "${line}p" <<<"$entries" | awk '{ print $NF }')
+
+# Zoom's https://HOST/j/ID?pwd=PWD page only opens the matching zoommtg:// link, so open that link directly.
+zoom_re='^https://([^/?#]+)/j/([0-9]+)'
+pwd_re='[?&]pwd=([^&#]+)'
+if [[ "$url" =~ $zoom_re ]]; then
+  join="zoommtg://${BASH_REMATCH[1]}/join?action=join&confno=${BASH_REMATCH[2]}"
+  if [[ "$url" =~ $pwd_re ]]; then join+="&pwd=${BASH_REMATCH[1]}"; fi
+  url=$join
+fi
+
+xdg-open "$url"
