@@ -22,7 +22,7 @@ WALLPAPER_SKIP=(awesomewm)
 WALLPAPER_INTERVAL_SECONDS=1800
 
 # mise's .NET aborts without libicu78. Mason needs python3-venv for the venvs it puts Python tools in.
-PKGS_BASE=(build-essential git git-lfs git-delta lazygit libicu78 python3-venv curl ca-certificates gpg jq unzip ripgrep fd-find tmux btop)
+PKGS_BASE=(build-essential git git-lfs git-delta lazygit libicu78 python3-venv curl ca-certificates gpg jq unzip ripgrep fd-find tmux btop btm)
 # atuin and vivid come from mise. Ubuntu's atuin uses `bind -k`, which fish 4 removed, and its vivid
 # lacks the ansi theme.
 PKGS_SHELL=(fish starship zoxide eza bat fzf 7zip)
