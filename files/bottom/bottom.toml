@@ -1,0 +1,56 @@
+# Noctalia renders this file from ~/dev-setup's files/bottom/bottom.toml on every palette change, so
+# edit it there and run: ./install.sh --only theme
+#
+# bottom's default styles in the palette's terminal colors (the ones foot shows). Its light colors
+# become the normal ones, because the Everforest palette's bright colors are its light-theme accents.
+# Selected rows use the terminal's selection colors.
+
+[styles.cpu]
+all_entry_color = "{{colors.terminal_normal_green.default.hex}}"
+avg_entry_color = "{{colors.terminal_normal_red.default.hex}}"
+cpu_core_colors = [
+  "{{colors.terminal_normal_magenta.default.hex}}",
+  "{{colors.terminal_normal_yellow.default.hex}}",
+  "{{colors.terminal_normal_cyan.default.hex}}",
+  "{{colors.terminal_normal_green.default.hex}}",
+  "{{colors.terminal_normal_blue.default.hex}}",
+]
+
+[styles.memory]
+ram_color = "{{colors.terminal_normal_magenta.default.hex}}"
+cache_color = "{{colors.terminal_normal_red.default.hex}}"
+swap_color = "{{colors.terminal_normal_yellow.default.hex}}"
+arc_color = "{{colors.terminal_normal_cyan.default.hex}}"
+gpu_colors = [
+  "{{colors.terminal_normal_blue.default.hex}}",
+  "{{colors.terminal_normal_red.default.hex}}",
+  "{{colors.terminal_normal_cyan.default.hex}}",
+  "{{colors.terminal_normal_green.default.hex}}",
+]
+
+[styles.network]
+rx_color = "{{colors.terminal_normal_magenta.default.hex}}"
+tx_color = "{{colors.terminal_normal_yellow.default.hex}}"
+rx_total_color = "{{colors.terminal_normal_cyan.default.hex}}"
+tx_total_color = "{{colors.terminal_normal_green.default.hex}}"
+
+[styles.battery]
+high_battery_color = "{{colors.terminal_normal_green.default.hex}}"
+medium_battery_color = "{{colors.terminal_normal_yellow.default.hex}}"
+low_battery_color = "{{colors.terminal_normal_red.default.hex}}"
+
+[styles.tables]
+headers = { color = "{{colors.terminal_normal_blue.default.hex}}", bold = true }
+
+[styles.graphs]
+graph_color = "{{colors.terminal_normal_black.default.hex}}"
+legend_text = { color = "{{colors.terminal_foreground.default.hex}}" }
+
+[styles.widgets]
+border_color = "{{colors.terminal_normal_black.default.hex}}"
+selected_border_color = "{{colors.terminal_normal_blue.default.hex}}"
+widget_title = { color = "{{colors.terminal_foreground.default.hex}}" }
+text = { color = "{{colors.terminal_foreground.default.hex}}" }
+selected_text = { color = "{{colors.terminal_selection_fg.default.hex}}", bg_color = "{{colors.terminal_selection_bg.default.hex}}" }
+disabled_text = { color = "{{colors.terminal_normal_black.default.hex}}" }
+thread_text = { color = "{{colors.terminal_normal_green.default.hex}}" }

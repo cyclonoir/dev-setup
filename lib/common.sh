@@ -121,6 +121,7 @@ FOOT_CONF="$HOME/.config/foot/foot.ini"
 # Not a .toml file, because Noctalia loads every *.toml in its config folder as config.
 NOCTALIA_FOOT_TEMPLATE_DIR="/usr/share/noctalia/assets/templates/foot"
 FOOT_LEGACY_TEMPLATE="$HOME/.config/noctalia/templates/foot-colors"
+BOTTOM_TEMPLATE="$HOME/.config/noctalia/templates/bottom"
 BTOP_CONF="$HOME/.config/btop/btop.conf"
 THEME_HELPER="$HOME/.local/bin/dev-theme-sync"
 NVIM_PLUGINS_DIR="$HOME/.config/nvim/lua/plugins"

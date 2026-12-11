@@ -41,7 +41,12 @@ foot_before_1_26() {
 }
 
 builtin=("${NOCTALIA_BUILTIN_TEMPLATES[@]}")
-user_templates=""
+install_file "$FILES_DIR/bottom/bottom.toml" "$BOTTOM_TEMPLATE" 0644
+user_templates="
+# bottom's config can't include a theme file, so Noctalia renders all of it.
+[theme.templates.user.bottom]
+input_path = \"$BOTTOM_TEMPLATE\"
+output_path = \"\$XDG_CONFIG_HOME/bottom/bottom.toml\""
 if have foot && foot_before_1_26 && [[ " ${builtin[*]} " == *" foot "* ]]; then
   [[ -f "$NOCTALIA_FOOT_TEMPLATE_DIR/foot" ]] \
     || die "Noctalia's foot template isn't at $NOCTALIA_FOOT_TEMPLATE_DIR/foot; check NOCTALIA_FOOT_TEMPLATE_DIR in lib/common.sh."
@@ -51,7 +56,8 @@ if have foot && foot_before_1_26 && [[ " ${builtin[*]} " == *" foot "* ]]; then
   kept=()
   for id in "${builtin[@]}"; do [[ "$id" == foot ]] || kept+=("$id"); done
   builtin=("${kept[@]}")
-  user_templates="
+  user_templates+="
+
 # foot before 1.26 reads [colors], not the built-in template's [colors-dark], so this copy of it with
 # the section renamed stands in (same output file and include line).
 [theme.templates.user.foot]

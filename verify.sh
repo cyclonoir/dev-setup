@@ -67,6 +67,7 @@ check fail "foot accepts its config, theme included" foot --check-config
 check warn "hyprland.conf sources the border colors $later" grep -qE 'source[[:space:]]*=.*noctalia\.conf' "$HYPR_DIR/hyprland.conf"
 check warn "GTK 4 apps import the colors $later" grep -qF noctalia.css "$HOME/.config/gtk-4.0/gtk.css"
 check warn "btop theme rendered $later" test -f "$HOME/.config/btop/themes/noctalia.theme"
+check warn "bottom styles rendered $later" grep -q '^\[styles\.' "$HOME/.config/bottom/bottom.toml"
 check warn "tmux config sources the theme $later" grep -qF tmux/themes/noctalia.conf "$(tmux_conf_file)"
 check warn "Claude Code theme rendered $later" test -f "$HOME/.claude/themes/noctalia.json"
 check fail "helper installed: ${THEME_HELPER##*/}" test -x "$THEME_HELPER"
@@ -155,7 +156,7 @@ cat <<'EOF'
   - Power button opens the session menu (after a reboot)
   - With another monitor connected, closing the lid turns the laptop screen off and opening it turns it back on
   - Launcher, control center, volume and brightness keys work (keymap: ~/.config/hypr/dev-setup.conf)
-  - foot, tmux, btop, Nautilus, Neovim and window borders follow Noctalia's palette
+  - foot, tmux, btop, bottom, Nautilus, Neovim and window borders follow Noctalia's palette
   - Claude Code uses the Noctalia theme (choose it once in /theme)
   - An admin password prompt (e.g. installing an app from App Center) is Noctalia's, in its palette
   - Saved passwords persist across logins (keyring)
