@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # SSSD gets a Kerberos ticket when you type your password, and the ticket expires after 10 hours.
 # A fingerprint unlock doesn't reach SSSD, so without renewal the ticket expires during the day.
+# AD renews a ticket only until its renew-until time.
+# A manual kinit reads krb5.conf and not SSSD's config.
+# Without renew_lifetime in krb5.conf, a kinit ticket stays renewable for 24 hours.
 
 # shellcheck source=../lib/common.sh
 source "$(dirname "$0")/../lib/common.sh"
@@ -11,6 +14,13 @@ if is_local_account; then
 fi
 
 apt_install "${PKGS_AD[@]}"
+
+# kinit reads krb5.conf each time it runs, so no service needs a restart.
+before=$CHANGED
+install_file "$FILES_DIR/krb5/dev-setup-kerberos.conf" "$KRB5_KERBEROS_CONF" 0644 sudo
+if ((CHANGED > before)); then
+  notice "Tickets from your next kinit stay renewable for up to 7 days."
+fi
 
 # The section header must match the domain name in sssd.conf exactly, so read it from there.
 # realm list prints the name in capitals, which may not match.
@@ -38,5 +48,5 @@ if ((CHANGED > before)); then
   sudo_run chgrp sssd "$SSSD_KERBEROS_CONF"
   sudo_run sssctl config-check || remove_and_die "sssctl config-check rejected $SSSD_KERBEROS_CONF."
   sudo_run systemctl restart sssd || remove_and_die "SSSD didn't start with $SSSD_KERBEROS_CONF."
-  notice "SSSD now renews your Kerberos ticket every hour. Tickets from your next password sign-in or kinit stay renewable for up to 7 days."
+  notice "SSSD now renews your Kerberos ticket every hour. Tickets from your next password sign-in stay renewable for up to 7 days."
 fi

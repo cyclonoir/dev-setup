@@ -135,6 +135,7 @@ DEFAULT_DM_FILE="/etc/X11/default-display-manager"
 # A drop-in, so sssd.conf stays as the domain join wrote it.
 SSSD_CONF="/etc/sssd/sssd.conf"
 SSSD_KERBEROS_CONF="/etc/sssd/conf.d/10-dev-setup-kerberos.conf"
+KRB5_KERBEROS_CONF="/etc/krb5.conf.d/dev-setup-kerberos.conf"
 
 DEV_SETUP_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 FILES_DIR="$DEV_SETUP_ROOT/files"

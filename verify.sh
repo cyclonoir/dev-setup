@@ -142,6 +142,7 @@ fi
 if ! is_local_account; then
   section "Kerberos (AD account)"
   check fail "SSSD renews Kerberos tickets: $SSSD_KERBEROS_CONF" test -f "$SSSD_KERBEROS_CONF"
+  check fail "kinit asks for 7-day renewable tickets: $KRB5_KERBEROS_CONF" test -f "$KRB5_KERBEROS_CONF"
   check warn "Kerberos ticket valid (else run kinit)" klist -s
 fi
 
