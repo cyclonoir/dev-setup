@@ -133,7 +133,14 @@ section "Login screen"
 check fail "greetd reads $GREETD_CONF (noctalia-greeter's drop-in)" \
   bash -c "systemctl cat greetd.service | grep -F -- '--config $GREETD_CONF' >/dev/null"
 check fail "greetd starts noctalia-greeter" grep -q noctalia-greeter-session "$GREETD_CONF"
-check fail "greeter pre-fills $DEV_USER" grep -qF "default = \"$DEV_USER\"" "$GREETER_CONF"
+# Noctalia's greeter sync makes the greeter's folder readable only by _greetd. The check reads
+# greeter.toml through sudo when sudo needs no password.
+read_prefix sudo
+if ((${#READ_PREFIX[@]})) || [[ -x "${GREETER_CONF%/*}" ]]; then
+  check fail "greeter pre-fills $DEV_USER" "${READ_PREFIX[@]}" grep -qF "default = \"$DEV_USER\"" "$GREETER_CONF"
+else
+  check warn "greeter pre-fills $DEV_USER (can't read $GREETER_CONF without root. Run sudo -v, then verify again)" false
+fi
 check warn "greeter lists the $GREETER_SESSION session (else fix GREETER_SESSION in lib/common.sh)" \
   bash -c "noctalia-greeter sessions 2>/dev/null | grep -qF '$GREETER_SESSION'"
 check fail "greetd PAM unlocks the keyring at login" grep -qE "$KEYRING_AUTH_PATTERN" "$GREETD_PAM"
