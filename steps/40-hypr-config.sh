@@ -15,11 +15,20 @@ if [[ ! -f "$main_conf" ]]; then
 fi
 
 install_template "$FILES_DIR/hypr/dev-setup.conf" "$HYPR_MANAGED_CONF" 0644 "" \
-  "HOME=$HOME" "TERMINAL=$TERMINAL_PKG" "MAIL_APP_URL=$MAIL_APP_URL"
+  "HOME=$HOME" "TERMINAL=$TERMINAL_PKG" "WORK_CONF=$HYPR_WORK_CONF"
+# dev-setup.conf sources the work file, so the step always writes it. Without --work the file holds only
+# a comment, so a run without --work removes the work binds.
+if [[ "$WORK_MACHINE" == 1 ]]; then
+  install_template "$FILES_DIR/hypr/dev-setup-work.conf" "$HYPR_WORK_CONF" 0644 "" "MAIL_APP_URL=$MAIL_APP_URL"
+else
+  install_content "# Managed by ~/dev-setup. A run with --work puts the work binds here." "$HYPR_WORK_CONF" 0644 ""
+fi
 ensure_line "$main_conf" "source = $HYPR_MANAGED_CONF"
 hypr_changed=$CHANGED   # before the helpers, which need no reload
 
-for helper in "${HYPR_HELPERS[@]}"; do
+helpers=("${HYPR_HELPERS[@]}")
+if [[ "$WORK_MACHINE" == 1 ]]; then helpers+=("${HYPR_WORK_HELPERS[@]}"); fi
+for helper in "${helpers[@]}"; do
   install_file "$FILES_DIR/bin/$helper" "$HOME/.local/bin/$helper" 0755
 done
 

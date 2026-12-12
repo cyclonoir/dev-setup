@@ -7,11 +7,12 @@ section() { printf '\n\033[1m%s\033[0m\n' "$*"; }
 not() { ! "$@"; }
 
 WORK_MACHINE=0
-case "${1:-}" in
-  --work) WORK_MACHINE=1 ;;
-  "") ;;
-  *) echo "Usage: ./verify.sh [--work]" >&2; exit 2 ;;
-esac
+for arg in "$@"; do
+  case $arg in
+    --work) WORK_MACHINE=1 ;;
+    *) echo "Usage: ./verify.sh [--work]" >&2; exit 2 ;;
+  esac
+done
 
 section "Packages"
 for p in "${PKGS_BASE[@]}" "${PKGS_SHELL[@]}" "${PKGS_HYPRLAND[@]}" "${PKGS_SHARE_PICKER[@]}" "${PKGS_BROWSERS[@]}" "${PKGS_NOCTALIA[@]}" "${PKGS_PODMAN[@]}" "${PKGS_VIRT[@]}" "${PKGS_GREETD[@]}"; do
@@ -43,6 +44,14 @@ check fail "power button left to the desktop (logind HandlePowerKey=ignore)" gre
 for helper in "${HYPR_HELPERS[@]}"; do
   check fail "helper installed: $helper" test -x "$HOME/.local/bin/$helper"
 done
+if [[ "$WORK_MACHINE" == 1 ]]; then
+  check fail "work binds installed: $HYPR_WORK_CONF" grep -qF dev-hypr-meetings "$HYPR_WORK_CONF"
+  for helper in "${HYPR_WORK_HELPERS[@]}"; do
+    check fail "helper installed: $helper (work laptop)" test -x "$HOME/.local/bin/$helper"
+  done
+else
+  check fail "work binds file exists: $HYPR_WORK_CONF" test -f "$HYPR_WORK_CONF"
+fi
 check warn "hyprland.conf has no bind lines of its own (dev-setup.conf defines the whole keymap)" not grep -qE "$HYPR_BIND_PATTERN" "$HYPR_DIR/hyprland.conf"
 
 section "Web apps"

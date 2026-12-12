@@ -10,12 +10,15 @@ They work for an AD (SSSD) account or a local one.
 git clone https://github.com/cyclonoir/dev-setup.git ~/dev-setup && cd ~/dev-setup
 ./install.sh --dry-run                   # print every command first
 ./install.sh                             # personal machine
-./install.sh --work                      # work laptop: also Edge, wine-wpf, the Outlook web app and a check of IT's baseline
+./install.sh --work                      # work laptop: also Edge, wine-wpf, the Outlook web app, the work keybinds and a check of IT's baseline
 ./install.sh --only greetd --switch-dm   # make Noctalia Greeter the login screen from the next boot
 ./verify.sh                              # check the result, with --work on the work laptop
 ```
 
 `./install.sh --help` lists the steps and options.
+After the first run, use the `dev-setup` fish function from the dotfiles.
+`dev-setup [options]` runs `install.sh`, and `dev-setup verify` runs `verify.sh`.
+On a machine that `chezmoi init` recorded as a work machine, the function adds `--work` to both.
 Run the scripts as your own user, not root.
 Re-running is safe, because each step checks before it changes anything.
 The first run asks once for the age passphrase of the dotfiles.

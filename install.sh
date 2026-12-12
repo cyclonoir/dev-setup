@@ -27,8 +27,8 @@ Options:
   --skip STEP[,STEP...]   Skip these steps
   --with STEP[,STEP...]   Also run optional steps: fingerprint (fingerprint for sudo, admin
                           prompts and the lock screen), umbriel (extra login session to trial)
-  --work                  On the work laptop, also install Edge, wine-wpf and the Outlook web app, and
-                          check IT's baseline without changing it
+  --work                  On the work laptop, also install Edge, wine-wpf, the Outlook web app and the
+                          work keybinds, and check IT's baseline without changing it
   --dry-run               Print commands instead of running them
   --switch-dm             Let the greetd step replace GDM as the login screen (takes effect on reboot)
   -h, --help              Show this help

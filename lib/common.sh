@@ -108,10 +108,12 @@ DEV_SETUP_REPO_SSH="git@personal.github.com:cyclonoir/dev-setup.git"
 KNOWN_HOSTS="$HOME/.ssh/known_hosts"
 GITHUB_META_URL="https://api.github.com/meta"
 AGE_KEY="$HOME/.config/chezmoi/key.txt"
-HYPR_HELPERS=(dev-hypr-keybinds dev-hypr-pop dev-hypr-gaps dev-hypr-zoom dev-hypr-lid dev-hypr-terminal-cwd dev-hypr-meetings dev-hypr-boards)
+HYPR_HELPERS=(dev-hypr-keybinds dev-hypr-pop dev-hypr-gaps dev-hypr-zoom dev-hypr-lid dev-hypr-terminal-cwd)
+HYPR_WORK_HELPERS=(dev-hypr-meetings dev-hypr-boards)
 LOGIND_POWER_KEY_CONF="/etc/systemd/logind.conf.d/10-dev-setup-power-key.conf"
 HYPR_DIR="$HOME/.config/hypr"
 HYPR_MANAGED_CONF="$HYPR_DIR/dev-setup.conf"
+HYPR_WORK_CONF="$HYPR_DIR/dev-setup-work.conf"
 XDPH_CONF="$HYPR_DIR/xdph.conf"
 XDPH_SERVICE="xdg-desktop-portal-hyprland.service"
 HYPR_BIND_PATTERN='^[[:space:]]*bind[a-z]*[[:space:]]*='
