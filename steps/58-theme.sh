@@ -105,8 +105,10 @@ fi
 builtin_ids=$(toml_strings "${builtin[@]}")
 community_ids=$(toml_strings "${NOCTALIA_COMMUNITY_TEMPLATES[@]}")
 before=$CHANGED
+font_scale=$NOCTALIA_FONT_SCALE
+if [[ "$WORK_MACHINE" == 1 ]]; then font_scale=$NOCTALIA_FONT_SCALE_WORK; fi
 install_template "$FILES_DIR/noctalia/dev-setup.toml" "$NOCTALIA_MANAGED_CONF" 0644 "" \
-  "PALETTE=$NOCTALIA_PALETTE" "BUILTIN_IDS=$builtin_ids" "COMMUNITY_IDS=$community_ids" "USER_TEMPLATES=$user_templates" \
+  "FONT_SCALE=$font_scale" "PALETTE=$NOCTALIA_PALETTE" "BUILTIN_IDS=$builtin_ids" "COMMUNITY_IDS=$community_ids" "USER_TEMPLATES=$user_templates" \
   "THEME_HELPER=$THEME_HELPER" "WALLPAPER_DIR=$WALLPAPER_DIR" "WALLPAPER_INTERVAL=$WALLPAPER_INTERVAL_SECONDS"
 conf_changed=$((CHANGED > before))
 

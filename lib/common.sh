@@ -14,6 +14,9 @@ GREETER_SESSION="Hyprland"
 MISE_TOOLS=(neovim@latest node@lts go@latest dotnet@10 gh@latest claude@latest chezmoi@latest tree-sitter@latest dotnet:csharpier@latest uv@latest atuin@latest vivid@latest docker-compose@latest)
 # gtk3 and gtk4 share one hook that fails unless both are rendered, so keep both or neither.
 NOCTALIA_PALETTE="Everforest"
+# Noctalia's shell text size, as a multiple of its default. The _WORK value applies with --work.
+NOCTALIA_FONT_SCALE=1.0
+NOCTALIA_FONT_SCALE_WORK=1.35
 NOCTALIA_BUILTIN_TEMPLATES=(foot hyprland gtk3 gtk4 btop)
 NOCTALIA_COMMUNITY_TEMPLATES=(tmux claude-code)
 WALLPAPER_DIR="$HOME/Pictures/wallpapers/everforest"

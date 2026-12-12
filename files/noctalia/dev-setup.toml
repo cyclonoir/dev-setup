@@ -22,8 +22,10 @@ auto_locate = true
 [weather]
 unit = "imperial"
 
+# The theme step sets 1.35 on the work laptop, which drives a 4K monitor, and 1.0 elsewhere.
+# At 1.35 the text crowds a 13" laptop screen.
 [accessibility]
-font_scale = 1.35
+font_scale = @FONT_SCALE@
 
 # Each behavior sets every key, because Noctalia doesn't fill a missing key from its defaults, and a
 # zero timeout turns the behavior off.
