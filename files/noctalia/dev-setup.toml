@@ -27,6 +27,20 @@ unit = "imperial"
 [accessibility]
 font_scale = @FONT_SCALE@
 
+# On the 13" laptop screen, the bar's right section ran into the clock. Network, volume and
+# brightness show only their glyph until you hover them. The media widget hides while no player runs.
+[widget.media]
+hide_when_no_media = true
+
+[widget.network]
+peek = true
+
+[widget.volume]
+peek = true
+
+[widget.brightness]
+peek = true
+
 # Each behavior sets every key, because Noctalia doesn't fill a missing key from its defaults, and a
 # zero timeout turns the behavior off.
 [idle]
