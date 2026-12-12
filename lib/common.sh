@@ -271,14 +271,31 @@ pkg_installed() { dpkg-query -W -f='${Status}' "$1" 2>/dev/null | grep 'install 
 
 installed_pkgs() { dpkg-query -W -f='${db:Status-Status} ${Package}\n' | awk '$1 == "installed" { print $2 }' | LC_ALL=C sort; }
 
-# Purges the packages installed since $1, an installed_pkgs snapshot taken before a build's dependencies.
+# Purges the build dependencies installed since $1, an installed_pkgs snapshot taken before them.
+# Not every package added since the snapshot is a build dependency. Installing the build dependencies
+# can upgrade an installed package, such as Mesa, to a version that needs new libraries, such as libllvm.
+# Purging those libraries removes the upgraded package and every package that depends on it, the
+# desktop included. So the function marks the added packages automatic and purges only the ones that
+# autoremove would remove. It simulates the purge first, and skips it if the purge would remove any
+# other package.
 purge_pkgs_added_since() {
-  local added
+  local added removable unexpected
   mapfile -t added < <(LC_ALL=C comm -13 <(printf '%s\n' "$1") <(installed_pkgs))
-  if ((${#added[@]})); then
-    info "removing the build dependencies: ${added[*]}"
-    sudo_run env DEBIAN_FRONTEND=noninteractive apt-get purge -y "${added[@]}"
+  ((${#added[@]})) || return 0
+  sudo_run apt-mark auto "${added[@]}" >/dev/null
+  is_dry_run && return 0
+  mapfile -t removable < <(LC_ALL=C comm -12 \
+    <(printf '%s\n' "${added[@]}" | LC_ALL=C sort) \
+    <(apt-get -s autoremove 2>/dev/null | awk '$1 == "Remv" { print $2 }' | sed 's/:.*//' | LC_ALL=C sort))
+  ((${#removable[@]})) || return 0
+  unexpected=$(apt-get -s purge "${removable[@]}" 2>/dev/null | awk '$1 == "Purg" || $1 == "Remv" { print $2 }' \
+    | sed 's/:.*//' | LC_ALL=C sort | LC_ALL=C comm -23 - <(printf '%s\n' "${removable[@]}" | LC_ALL=C sort))
+  if [[ -n "$unexpected" ]]; then
+    warn "Left the build dependencies installed, because purging them would also remove these packages: $(tr '\n' ' ' <<<"$unexpected")"
+    return 0
   fi
+  info "removing the build dependencies: ${removable[*]}"
+  sudo_run env DEBIAN_FRONTEND=noninteractive apt-get purge -y "${removable[@]}"
 }
 
 pkg_has_candidate() {
