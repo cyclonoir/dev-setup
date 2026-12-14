@@ -11,7 +11,7 @@ UBUNTU_CODENAME="resolute"
 GREETER_SESSION="Hyprland"
 # nvim-treesitter needs a newer tree-sitter CLI than Ubuntu's.
 # `podman compose` prefers docker-compose to podman-compose, which lacks `up --wait`.
-MISE_TOOLS=(neovim@latest node@lts go@latest dotnet@10 gh@latest claude@latest chezmoi@latest tree-sitter@latest dotnet:csharpier@latest uv@latest atuin@latest vivid@latest docker-compose@latest)
+MISE_TOOLS=(neovim@latest node@lts bun@latest go@latest dotnet@10 gh@latest claude@latest chezmoi@latest tree-sitter@latest dotnet:csharpier@latest uv@latest atuin@latest vivid@latest docker-compose@latest)
 # gtk3 and gtk4 share one hook that fails unless both are rendered, so keep both or neither.
 NOCTALIA_PALETTE="Everforest"
 # Noctalia's shell text size, as a multiple of its default. The _WORK value applies with --work.
